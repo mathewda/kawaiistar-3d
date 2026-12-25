@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KawaiiStar 3D — Anime Character Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">✨</span>
+        <div>
+          <h1>KawaiiStar 3D</h1>
+          <span class="subtitle">Anime Character Studio</span>
+        </div>
+      </div>
+
+      <div class="character-name-wrap">
+        <input id="char-name" type="text" value="Sakura" maxlength="20" aria-label="Character Name" />
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-randomize" class="action-btn btn-magic" title="Surprise Me!">
+          <span>🎲</span> Surprise!
+        </button>
+        <button id="btn-photo" class="action-btn btn-pink" title="Take a PNG Photo">
+          <span>📸</span> Photo
+        </button>
+        <button id="btn-save" class="action-btn btn-soft" title="Save Character">
+          <span>💾</span> Save
+        </button>
+        <button id="btn-reset-cam" class="action-btn btn-icon-only" title="Reset Camera">
+          🎯
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- 3D Viewport -->
+      <section class="viewport-area">
+        <div id="canvas-container"></div>
+
+        <!-- Floating Quick Pose & Expression Bar -->
+        <div class="floating-dock">
+          <div class="dock-group">
+            <span class="dock-label">Pose</span>
+            <div id="pose-pills" class="pill-row"></div>
+          </div>
+          <div class="dock-divider"></div>
+          <div class="dock-group">
+            <span class="dock-label">Face</span>
+            <div id="expression-pills" class="pill-row"></div>
+          </div>
+        </div>
+
+        <!-- Camera Hint -->
+        <div class="viewport-hint">
+          Drag to spin • Scroll to zoom • Right-drag to pan
+        </div>
+
+        <!-- Photo Flash Overlay -->
+        <div id="photo-flash" class="photo-flash"></div>
+        <!-- Toast Notification -->
+        <div id="toast" class="toast"></div>
+      </section>
+
+      <!-- Customization Panel -->
+      <aside class="editor-panel">
+        <!-- Category Tabs -->
+        <nav class="category-tabs" id="category-tabs" aria-label="Customization Categories">
+          <button class="cat-tab active" data-tab="presets"><span>🌟</span><small>Presets</small></button>
+          <button class="cat-tab" data-tab="hair"><span>💇‍♀️</span><small>Hair</small></button>
+          <button class="cat-tab" data-tab="face"><span>👁️</span><small>Face</small></button>
+          <button class="cat-tab" data-tab="outfit"><span>👗</span><small>Outfit</small></button>
+          <button class="cat-tab" data-tab="accessories"><span>🎀</span><small>Extras</small></button>
+          <button class="cat-tab" data-tab="world"><span>🌸</span><small>World</small></button>
+        </nav>
+
+        <!-- Dynamic Tab Content -->
+        <div class="panel-body" id="panel-body"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Save / Load Modal -->
+  <div id="save-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>💾 My Characters</h2>
+        <button id="btn-close-modal" class="close-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="save-current-row">
+          <button id="btn-save-slot" class="action-btn btn-magic full-width">
+            ✨ Save Current Character
+          </button>
+        </div>
+        <div id="saved-list" class="saved-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
