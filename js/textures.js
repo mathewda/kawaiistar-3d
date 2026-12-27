@@ -39,13 +39,14 @@ export function createAnimeFaceTexture(state, isBlinking = false) {
   const eyeY = 520;
   const eyeSpacing = 112;
 
-  // Soft studio ambient shading around face perimeter & under-eye sockets for realistic 3D depth
-  const faceShade = ctx.createRadialGradient(cx, eyeY + 35, 110, cx, eyeY + 35, 310);
+  // Seamless soft facial glow (no rectangular edges)
+  const faceShade = ctx.createRadialGradient(cx, eyeY + 35, 90, cx, eyeY + 35, 290);
   faceShade.addColorStop(0, 'rgba(255, 255, 255, 0.10)');
-  faceShade.addColorStop(0.65, 'rgba(180, 110, 95, 0.0)');
-  faceShade.addColorStop(1, 'rgba(140, 80, 75, 0.22)');
+  faceShade.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
   ctx.fillStyle = faceShade;
-  ctx.fillRect(160, 220, 704, 620);
+  ctx.beginPath();
+  ctx.arc(cx, eyeY + 35, 290, 0, Math.PI * 2);
+  ctx.fill();
 
   // Subtle cheekbone highlight
   for (const dir of [-1, 1]) {

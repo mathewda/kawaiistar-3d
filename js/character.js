@@ -181,9 +181,21 @@ export class AnimeCharacter {
     this.pivots.tail = null;
     this.pivots.pet = null;
 
-    const skinMat = this.toonMat(state.skinColor);
-    const hairMat = this.toonMat(state.hairColor);
-    const hairAccentMat = this.toonMat(state.hairAccent);
+    const skinMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(state.skinColor),
+      roughness: 0.62,
+      metalness: 0.02,
+    });
+    const hairMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(state.hairColor),
+      roughness: 0.42,
+      metalness: 0.05,
+    });
+    const hairAccentMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(state.hairAccent),
+      roughness: 0.42,
+      metalness: 0.05,
+    });
     const primaryMat = this.toonMat(state.outfitPrimary);
     const secondaryMat = this.toonMat(state.outfitSecondary);
     const accentMat = this.toonMat(state.outfitAccent);
