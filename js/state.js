@@ -73,12 +73,19 @@ export const DEFAULT_STATE = {
   quirkTag: 'Sweet Tooth',
   cardFrame: true,             // Overlay Trainer Card frame on Photo download
 
-  // World & Pose
+  // World, Pose & Face/Body Sculpt Sliders
   pose: 'idle',
   world: 'sakura',
   outlineEnabled: false,       // Smooth studio 3D look by default (toggleable in World tab)
   headScale: 1.0,
   bodyStyle: 'anime',          // anime (sleek sculpted proportions) or chibi
+  chinSharpness: 0.34,         // 0.10 (round) -> 0.55 (sharp V-chin)
+  faceWidth: 1.0,              // 0.85 -> 1.15
+  faceDepth: 1.0,              // 0.4 -> 1.6 (eye sockets, nose, lips depth)
+  bodyHeight: 1.0,             // 0.85 -> 1.20
+  shoulderWidth: 1.0,          // 0.82 -> 1.25
+  waistWidth: 1.0,             // 0.75 -> 1.25
+  legLength: 1.0,              // 0.85 -> 1.20
 };
 
 export const PERSONALITIES = {

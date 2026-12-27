@@ -3,7 +3,9 @@ import { createToonGradientMap, createAnimeFaceTexture } from './textures.js';
 
 const HAT_TUCK_TYPES = new Set(['trainerCap', 'capForward', 'capBackward', 'beanie', 'bucketHat', 'witchHat']);
 
-function createAnimeHeadGeometry(radius = 0.42) {
+function createAnimeHeadGeometry(radius = 0.42, opts = {}) {
+  const chinSharp = opts.chinSharpness ?? 0.34;
+  const fDepth = opts.faceDepth ?? 1.0;
   const geo = new THREE.SphereGeometry(radius, 56, 48);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
@@ -11,45 +13,37 @@ function createAnimeHeadGeometry(radius = 0.42) {
     let y = pos.getY(i);
     let z = pos.getZ(i);
 
-    // +X local is FRONT (+Z world after -PI/2 Y rotation), ±Z is left/right
     const ny = y / radius;
     const nz = z / radius;
     const absZ = Math.abs(nz);
 
     if (y < 0) {
       const t = Math.min(1, -ny);
-      // Defined anime jawline tapering cleanly into a delicate chin
-      const jawTaper = 1.0 - 0.34 * Math.pow(t, 1.35);
+      const jawTaper = 1.0 - chinSharp * Math.pow(t, 1.35);
       z *= jawTaper;
-      x *= 1.0 - 0.14 * Math.pow(t, 1.4);
-      y *= 1.09;
+      x *= 1.0 - (chinSharp * 0.42) * Math.pow(t, 1.4);
+      y *= 1.0 + chinSharp * 0.28;
       if (x > 0) x += 0.024 * Math.pow(t, 1.5);
     } else {
       y *= 1.02;
     }
 
-    // Front face 3D sculpting (only on front hemisphere x > 0)
     if (x > 0) {
-      const frontMask = Math.min(1, x / (radius * 0.6));
+      const frontMask = Math.min(1, x / (radius * 0.6)) * fDepth;
 
-      // 1. Defined recessed 3D eye sockets
       const eyeSocket = Math.exp(-Math.pow((ny - 0.01) / 0.17, 2) - Math.pow((absZ - 0.39) / 0.21, 2));
       x -= 0.042 * eyeSocket * frontMask;
 
-      // 2. Defined brow ridge above eye sockets
       const browRidge = Math.exp(-Math.pow((ny - 0.21) / 0.11, 2) - Math.pow((absZ - 0.35) / 0.26, 2));
       x += 0.024 * browRidge * frontMask;
 
-      // 3. Sculpted cheekbones & temple contour
       const cheek = Math.exp(-Math.pow((ny + 0.18) / 0.16, 2) - Math.pow((absZ - 0.45) / 0.22, 2));
       x += 0.028 * cheek * frontMask;
 
-      // 4. Crisp sculpted 3D nose bridge & tip
       const noseBridge = Math.exp(-Math.pow((ny + 0.12) / 0.15, 2) - Math.pow(nz / 0.085, 2));
       const noseTip = Math.exp(-Math.pow((ny + 0.22) / 0.065, 2) - Math.pow(nz / 0.07, 2));
       x += (0.032 * noseBridge + 0.042 * noseTip) * frontMask;
 
-      // 5. Defined 3D upper/lower lips & chin contour
       const upperLip = Math.exp(-Math.pow((ny + 0.36) / 0.05, 2) - Math.pow(nz / 0.15, 2));
       const lowerLip = Math.exp(-Math.pow((ny + 0.43) / 0.055, 2) - Math.pow(nz / 0.13, 2));
       const chinIndent = Math.exp(-Math.pow((ny + 0.51) / 0.055, 2) - Math.pow(nz / 0.14, 2));
@@ -64,17 +58,17 @@ function createAnimeHeadGeometry(radius = 0.42) {
 }
 
 /**
- * Sleek 5-heads-tall anime torso (slender waist, graceful hips & shoulders).
+ * Sleek 5-heads-tall anime torso with customizable shoulder & waist width.
  */
-function createAnimeTorsoGeometry() {
+function createAnimeTorsoGeometry(shoulderW = 1.0, waistW = 1.0) {
   const pts = [
     new THREE.Vector2(0.0, -0.32),
-    new THREE.Vector2(0.145, -0.30), // hips
-    new THREE.Vector2(0.155, -0.22), // upper hips
-    new THREE.Vector2(0.102, -0.05), // slender waist
-    new THREE.Vector2(0.132, 0.14),  // ribcage / chest
-    new THREE.Vector2(0.145, 0.25),  // shoulders
-    new THREE.Vector2(0.055, 0.30),  // neck base
+    new THREE.Vector2(0.145 * Math.max(0.9, waistW * 0.95), -0.30),
+    new THREE.Vector2(0.155 * Math.max(0.9, waistW * 0.95), -0.22),
+    new THREE.Vector2(0.102 * waistW, -0.05),
+    new THREE.Vector2(0.132 * shoulderW, 0.14),
+    new THREE.Vector2(0.145 * shoulderW, 0.25),
+    new THREE.Vector2(0.055, 0.30),
   ];
   return new THREE.LatheGeometry(pts, 24);
 }
@@ -213,6 +207,11 @@ export class AnimeCharacter {
 
     const bodyGroup = new THREE.Group();
     const isAnimeBody = state.bodyStyle !== 'chibi';
+    const bodyHeight = state.bodyHeight ?? 1.0;
+    const shoulderW = state.shoulderWidth ?? 1.0;
+    const waistW = state.waistWidth ?? 1.0;
+    const legLen = state.legLength ?? 1.0;
+    bodyGroup.scale.set(1.0, bodyHeight, 1.0);
     this.root.add(bodyGroup);
     this.pivots.body = bodyGroup;
 
@@ -221,12 +220,13 @@ export class AnimeCharacter {
     const isPants = bottom === 'jeans' || bottom === 'joggers' || bottom === 'cargoPants';
     const isShorts = bottom === 'shorts' || bottom === 'cargoShorts';
 
-    const legY = isAnimeBody ? 0.98 : 0.72;
+    const legY = (isAnimeBody ? 0.98 : 0.72) * legLen;
     const legX = isAnimeBody ? 0.095 : 0.145;
 
     const buildLeg = (side) => {
       const pivot = new THREE.Group();
       pivot.position.set(side * legX, legY, 0);
+      pivot.scale.set(1, legLen, 1);
 
       // Base skin leg
       const legMesh = isAnimeBody
@@ -315,13 +315,14 @@ export class AnimeCharacter {
     this.pivots.rightLeg = buildLeg(1);
 
     // --- TORSO & TOPS + SKIRTS ---
+    const legDelta = legY - (isAnimeBody ? 0.98 : 0.72);
     const torsoGroup = new THREE.Group();
-    torsoGroup.position.y = isAnimeBody ? 1.30 : 1.02;
+    torsoGroup.position.y = (isAnimeBody ? 1.30 : 1.02) + legDelta;
     bodyGroup.add(torsoGroup);
 
     const torsoGeo = isAnimeBody
-      ? createAnimeTorsoGeometry()
-      : new THREE.CylinderGeometry(0.19, 0.225, 0.56, 20);
+      ? createAnimeTorsoGeometry(shoulderW, waistW)
+      : new THREE.CylinderGeometry(0.19 * shoulderW, 0.225 * waistW, 0.56, 20);
     const torsoMesh = this.makePart(torsoGeo, primaryMat);
     torsoGroup.add(torsoMesh);
 
@@ -349,7 +350,7 @@ export class AnimeCharacter {
 
     const buildArm = (side) => {
       const pivot = new THREE.Group();
-      pivot.position.set(side * (isAnimeBody ? 0.175 : 0.25), isAnimeBody ? 1.54 : 1.24, 0);
+      pivot.position.set(side * (isAnimeBody ? 0.175 * shoulderW : 0.25 * shoulderW), (isAnimeBody ? 1.54 : 1.24) + legDelta, 0);
 
       const sleeveMat =
         top === 'sailor' || top === 'raglan' || top === 'varsity'
@@ -431,9 +432,11 @@ export class AnimeCharacter {
 
     // --- HEAD & ANIME FACE ---
     const headPivot = new THREE.Group();
-    headPivot.position.y = isAnimeBody ? 1.72 : 1.44;
+    headPivot.position.y = (isAnimeBody ? 1.72 : 1.44) + legDelta;
     const baseHeadScale = isAnimeBody ? 0.72 : 1.0;
-    headPivot.scale.setScalar((state.headScale || 1.0) * baseHeadScale);
+    const hScale = (state.headScale || 1.0) * baseHeadScale;
+    const fWidth = state.faceWidth ?? 1.0;
+    headPivot.scale.set(hScale * fWidth, hScale, hScale);
     bodyGroup.add(headPivot);
     this.pivots.head = headPivot;
 
@@ -446,7 +449,10 @@ export class AnimeCharacter {
       metalness: 0.02,
     });
 
-    const headGeo = createAnimeHeadGeometry(0.42);
+    const headGeo = createAnimeHeadGeometry(0.42, {
+      chinSharpness: state.chinSharpness ?? 0.34,
+      faceDepth: state.faceDepth ?? 1.0,
+    });
     const headMesh = this.makePart(headGeo, this.faceMat, 1.032);
     headMesh.position.y = 0.28;
     headMesh.rotation.y = -Math.PI / 2;

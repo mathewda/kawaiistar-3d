@@ -359,35 +359,53 @@ function renderPanel() {
       )
     );
 
-    sExtras.appendChild(
+    const makeSlider = (labelLeft, labelMid, labelRight, key, min, max, step, fallback) => {
+      const val = state[key] ?? fallback;
+      const row = document.createElement('div');
+      row.className = 'slider-row';
+      const hdr = document.createElement('div');
+      hdr.className = 'slider-header';
+      hdr.innerHTML = `<span>${labelLeft}</span><span>${labelMid} ${Math.round(val * 100)}%</span><span>${labelRight}</span>`;
+      const range = document.createElement('input');
+      range.type = 'range';
+      range.min = String(min);
+      range.max = String(max);
+      range.step = String(step);
+      range.value = String(val);
+      range.oninput = (e) => {
+        const v = parseFloat(e.target.value);
+        state[key] = v;
+        hdr.innerHTML = `<span>${labelLeft}</span><span>${labelMid} ${Math.round(v * 100)}%</span><span>${labelRight}</span>`;
+        updateCharacter();
+      };
+      row.append(hdr, range);
+      return row;
+    };
+
+    const sSculpt = createSection('🗿 Face & Body Shape Sculpt');
+    sSculpt.appendChild(
       createOptionGrid(
         [
-          { id: 'chibi', label: 'Chibi Proportions', emoji: '🧸' },
           { id: 'anime', label: 'Tall Anime Base', emoji: '✨' },
+          { id: 'chibi', label: 'Chibi Proportions', emoji: '🧸' },
         ],
-        state.bodyStyle || 'chibi',
+        state.bodyStyle || 'anime',
         (v) => setField('bodyStyle', v),
         2
       )
     );
+    sSculpt.append(
+      makeSlider('Soft', 'Chin', 'Sharp V', 'chinSharpness', 0.12, 0.55, 0.02, 0.34),
+      makeSlider('Slim', 'Face Width', 'Fuller', 'faceWidth', 0.85, 1.15, 0.02, 1.0),
+      makeSlider('Flat', '3D Depth', 'Sculpted', 'faceDepth', 0.4, 1.6, 0.05, 1.0),
+      makeSlider('Small', 'Head Size', 'Big', 'headScale', 0.82, 1.25, 0.02, 1.0),
+      makeSlider('Petite', 'Height', 'Tall', 'bodyHeight', 0.85, 1.20, 0.02, 1.0),
+      makeSlider('Narrow', 'Shoulders', 'Broad', 'shoulderWidth', 0.82, 1.25, 0.02, 1.0),
+      makeSlider('Slender', 'Waist', 'Athletic', 'waistWidth', 0.75, 1.25, 0.02, 1.0),
+      makeSlider('Short', 'Leg Length', 'Long', 'legLength', 0.85, 1.20, 0.02, 1.0)
+    );
 
-    const sliderRow = document.createElement('div');
-    sliderRow.className = 'slider-row';
-    sliderRow.innerHTML = `<div class="slider-header"><span>Anime</span><span>Head ${Math.round(state.headScale * 100)}%</span><span>Chibi</span></div>`;
-    const range = document.createElement('input');
-    range.type = 'range';
-    range.min = '0.85';
-    range.max = '1.22';
-    range.step = '0.02';
-    range.value = state.headScale;
-    range.oninput = (e) => {
-      state.headScale = parseFloat(e.target.value);
-      updateCharacter();
-    };
-    sliderRow.appendChild(range);
-    sExtras.appendChild(sliderRow);
-
-    panelBody.append(sShape, sIris, sPupil, sBrows, sExtras);
+    panelBody.append(sShape, sIris, sPupil, sBrows, sExtras, sSculpt);
   } else if (activeTab === 'outfit') {
     const sTop = createSection('👕 Tops');
     sTop.appendChild(
