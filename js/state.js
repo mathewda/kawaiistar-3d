@@ -485,7 +485,7 @@ export function randomizeState(currentName) {
     world: pick(['sakura', 'starry', 'clouds', 'cyber', 'studio']),
     outlineEnabled: true,
     headScale: 1.0,
-    bodyStyle: pick(['chibi', 'anime']),
+    bodyStyle: 'anime',
   };
 }
 

@@ -338,7 +338,7 @@ export class AnimeCharacter {
       gradientMap: this.gradientMap,
     });
 
-    const headGeo = isAnimeBody ? createAnimeHeadGeometry(0.42) : new THREE.SphereGeometry(0.42, 36, 32);
+    const headGeo = createAnimeHeadGeometry(0.42);
     const headMesh = this.makePart(headGeo, this.faceMat, 1.032);
     headMesh.position.y = 0.28;
     headMesh.rotation.y = -Math.PI / 2;
@@ -346,12 +346,10 @@ export class AnimeCharacter {
     headPivot.add(headMesh);
 
     // Subtle 3D sculpted anime nose tip
-    if (isAnimeBody) {
-      const nose = this.makePart(new THREE.ConeGeometry(0.022, 0.045, 8), skinMat, 0);
-      nose.rotation.x = Math.PI / 2.2;
-      nose.position.set(0, 0.21, 0.37);
-      headPivot.add(nose);
-    }
+    const nose = this.makePart(new THREE.ConeGeometry(0.022, 0.045, 8), skinMat, 0);
+    nose.rotation.x = Math.PI / 2.2;
+    nose.position.set(0, 0.21, 0.37);
+    headPivot.add(nose);
 
     // Ears
     for (const side of [-1, 1]) {
