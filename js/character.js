@@ -14,14 +14,14 @@ function createAnimeHeadGeometry(radius = 0.30) {
     // +X local is FRONT (+Z world after -PI/2 Y rotation)
     if (y < 0) {
       const t = Math.min(1, -y / radius);
-      // Crisp anime V-jawline and delicate pointed chin like the reference base
-      const jawTaper = 1.0 - 0.52 * Math.pow(t, 1.25);
+      // Soft, smooth anime heart-shaped jawline & delicate chin
+      const jawTaper = 1.0 - 0.30 * Math.pow(t, 1.45);
       z *= jawTaper;
-      x *= 1.0 - 0.24 * Math.pow(t, 1.3);
-      y *= 1.18;
-      if (x > 0) x += 0.032 * Math.pow(t, 1.5);
+      x *= 1.0 - 0.14 * Math.pow(t, 1.45);
+      y *= 1.08;
+      if (x > 0) x += 0.022 * Math.pow(t, 1.6);
     } else {
-      y *= 1.04;
+      y *= 1.02;
     }
 
     // Smooth front face plane
@@ -72,12 +72,12 @@ function createAnimeLegGeometry() {
  */
 function createAnimeArmGeometry() {
   const pts = [
-    new THREE.Vector2(0.0, -0.66),
-    new THREE.Vector2(0.026, -0.66), // wrist
-    new THREE.Vector2(0.033, -0.44), // forearm
-    new THREE.Vector2(0.034, -0.32), // elbow
-    new THREE.Vector2(0.042, -0.10), // upper arm
-    new THREE.Vector2(0.046, 0.0),   // shoulder
+    new THREE.Vector2(0.0, -0.64),
+    new THREE.Vector2(0.032, -0.64), // wrist
+    new THREE.Vector2(0.040, -0.42), // forearm
+    new THREE.Vector2(0.042, -0.30), // elbow
+    new THREE.Vector2(0.050, -0.10), // upper arm
+    new THREE.Vector2(0.054, 0.0),   // shoulder
     new THREE.Vector2(0.0, 0.03),
   ];
   return new THREE.LatheGeometry(pts, 16);
@@ -253,8 +253,8 @@ export class AnimeCharacter {
       // Footwear
       const shoeGroup = new THREE.Group();
       if (isAnimeBody) {
-        shoeGroup.position.y = -0.32;
-        shoeGroup.scale.set(0.68, 0.72, 0.82);
+        shoeGroup.position.y = -0.27;
+        shoeGroup.scale.set(0.70, 0.74, 0.84);
       }
       this.buildShoe(shoeGroup, state.shoeStyle || 'maryJane', shoeMat, whiteMat, accentMat);
       pivot.add(shoeGroup);
@@ -333,14 +333,16 @@ export class AnimeCharacter {
         pivot.add(cuff);
       }
 
-      // Graceful sculpted hand (tapered anime palm + fingers instead of ball mitten)
+      // Soft graceful anime hand (rounded oval palm + tiny thumb)
       const hand = isAnimeBody
-        ? this.makePart(new THREE.ConeGeometry(0.036, 0.13, 10), skinMat)
+        ? this.makePart(new THREE.SphereGeometry(0.042, 12, 12), skinMat)
         : this.makePart(new THREE.SphereGeometry(0.068, 12, 12), skinMat);
       if (isAnimeBody) {
-        hand.rotation.x = Math.PI;
-        hand.scale.set(1.1, 1, 0.52);
-        hand.position.y = -0.72;
+        hand.scale.set(0.95, 1.38, 0.56);
+        hand.position.y = -0.69;
+        const thumb = this.makePart(new THREE.SphereGeometry(0.020, 8, 8), skinMat, 0);
+        thumb.position.set(-side * 0.034, -0.67, 0.015);
+        pivot.add(thumb);
       } else {
         hand.position.y = -0.46;
       }
