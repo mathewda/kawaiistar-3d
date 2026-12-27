@@ -3,6 +3,61 @@ import { createToonGradientMap, createAnimeFaceTexture } from './textures.js';
 
 const HAT_TUCK_TYPES = new Set(['trainerCap', 'capForward', 'capBackward', 'beanie', 'bucketHat', 'witchHat']);
 
+/**
+ * Sculpts a SphereGeometry into a true 3D anime head base mesh:
+ * rounded cranium, softly tapered cheeks, delicate pointed chin, and smooth front face plane.
+ */
+function createAnimeHeadGeometry(radius = 0.42) {
+  const geo = new THREE.SphereGeometry(radius, 40, 36);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+
+    // Note: headMesh is rotated -PI/2 around Y, so +X in local space is the FRONT (+Z world)
+    if (y < 0) {
+      // Taper lower half into an anime jawline & delicate pointed chin
+      const t = Math.min(1, -y / radius); // 0 at equator -> 1 at chin
+      const jawTaper = 1.0 - 0.34 * Math.pow(t, 1.35);
+      z *= jawTaper;
+      x *= 1.0 - 0.16 * Math.pow(t, 1.4);
+      // Slight chin elongation
+      y *= 1.08;
+      // Gently pull chin slightly forward (+X local)
+      if (x > 0) x += 0.025 * Math.pow(t, 1.6);
+    } else {
+      // Slightly fuller upper cranium
+      y *= 0.98;
+    }
+
+    // Slightly flatten the front face plane (+X local) so eyes sit cleanly
+    if (x > radius * 0.65) {
+      x = radius * 0.65 + (x - radius * 0.65) * 0.78;
+    }
+
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Creates a sleek sculpted anime torso using LatheGeometry (narrower waist, gentle shoulders & hips).
+ */
+function createAnimeTorsoGeometry() {
+  const pts = [
+    new THREE.Vector2(0.0, -0.28),
+    new THREE.Vector2(0.195, -0.27), // hips
+    new THREE.Vector2(0.165, -0.14), // lower waist
+    new THREE.Vector2(0.145, -0.02), // slender anime waist
+    new THREE.Vector2(0.175, 0.14),  // ribcage / chest
+    new THREE.Vector2(0.185, 0.24),  // shoulders
+    new THREE.Vector2(0.085, 0.28),  // collar base
+  ];
+  return new THREE.LatheGeometry(pts, 24);
+}
+
 export class AnimeCharacter {
   constructor() {
     this.root = new THREE.Group();
@@ -84,9 +139,10 @@ export class AnimeCharacter {
     const whiteMat = this.toonMat('#ffffff');
 
     const bodyGroup = new THREE.Group();
-    if (state.bodyStyle === 'anime') {
-      // Sleeker, taller anime proportions like the reference bases
-      bodyGroup.scale.set(0.92, 1.12, 0.92);
+    const isAnimeBody = state.bodyStyle !== 'chibi';
+    if (isAnimeBody) {
+      // Sleek, taller anime proportions matching the 3D anime base reference
+      bodyGroup.scale.set(0.86, 1.18, 0.86);
     }
     this.root.add(bodyGroup);
     this.pivots.body = bodyGroup;
@@ -180,7 +236,11 @@ export class AnimeCharacter {
     torsoGroup.position.y = 1.02;
     bodyGroup.add(torsoGroup);
 
-    const torsoMesh = this.makePart(new THREE.CylinderGeometry(0.19, 0.225, 0.56, 20), primaryMat);
+    // Base torso (sleek sculpted anime waist in anime mode, classic cylinder in chibi mode)
+    const torsoGeo = isAnimeBody
+      ? createAnimeTorsoGeometry()
+      : new THREE.CylinderGeometry(0.19, 0.225, 0.56, 20);
+    const torsoMesh = this.makePart(torsoGeo, primaryMat);
     torsoGroup.add(torsoMesh);
 
     // Neck
@@ -266,7 +326,7 @@ export class AnimeCharacter {
     // --- HEAD & ANIME FACE ---
     const headPivot = new THREE.Group();
     headPivot.position.y = 1.44;
-    const baseHeadScale = state.bodyStyle === 'anime' ? 0.86 : 1.0;
+    const baseHeadScale = isAnimeBody ? 0.82 : 1.0;
     headPivot.scale.setScalar((state.headScale || 1.0) * baseHeadScale);
     bodyGroup.add(headPivot);
     this.pivots.head = headPivot;
@@ -278,12 +338,20 @@ export class AnimeCharacter {
       gradientMap: this.gradientMap,
     });
 
-    const headGeo = new THREE.SphereGeometry(0.42, 36, 32);
+    const headGeo = isAnimeBody ? createAnimeHeadGeometry(0.42) : new THREE.SphereGeometry(0.42, 36, 32);
     const headMesh = this.makePart(headGeo, this.faceMat, 1.032);
     headMesh.position.y = 0.28;
     headMesh.rotation.y = -Math.PI / 2;
     headMesh.scale.set(1.0, 0.96, 0.94);
     headPivot.add(headMesh);
+
+    // Subtle 3D sculpted anime nose tip
+    if (isAnimeBody) {
+      const nose = this.makePart(new THREE.ConeGeometry(0.022, 0.045, 8), skinMat, 0);
+      nose.rotation.x = Math.PI / 2.2;
+      nose.position.set(0, 0.21, 0.37);
+      headPivot.add(nose);
+    }
 
     // Ears
     for (const side of [-1, 1]) {

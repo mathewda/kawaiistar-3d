@@ -78,7 +78,7 @@ export const DEFAULT_STATE = {
   world: 'sakura',
   outlineEnabled: true,
   headScale: 1.0,
-  bodyStyle: 'chibi',          // chibi, anime (sleeker taller proportions)
+  bodyStyle: 'anime',          // anime (sleek sculpted proportions) or chibi
 };
 
 export const PERSONALITIES = {

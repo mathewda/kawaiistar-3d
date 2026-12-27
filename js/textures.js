@@ -287,52 +287,90 @@ function drawSingleEye(ctx, x, y, isRight, state, irisColor, isBlinking) {
   ctx.restore(); // end iris clip
   ctx.restore(); // end eye socket clip
 
-  // --- Eyelashes & Lid Outline (drawn crisp on top) ---
+  // --- Eyelashes, Feathered Flicks & Eyelid Crease (Image 1 anime style) ---
+  // Soft rosy-peach upper lid shading
+  const lidGrad = ctx.createRadialGradient(0, -28, 10, 0, -24, 72);
+  lidGrad.addColorStop(0, 'rgba(235, 145, 155, 0.28)');
+  lidGrad.addColorStop(1, 'rgba(235, 145, 155, 0)');
+  ctx.fillStyle = lidGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, -20, 68, 42, 0, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.strokeStyle = '#241733';
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
   if (shape === 'jitome') {
-    // Heavy flat upper lid line
-    ctx.lineWidth = 14;
+    ctx.lineWidth = 13;
     ctx.beginPath();
     ctx.moveTo(-dir * 54, -10);
     ctx.lineTo(dir * 56, -10);
     ctx.stroke();
-    // Eyelid crease
-    ctx.lineWidth = 3.5;
+    // Delicate eyelid crease
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(70, 40, 55, 0.55)';
     ctx.beginPath();
     ctx.moveTo(-dir * 42, -26);
-    ctx.lineTo(dir * 42, -26);
+    ctx.quadraticCurveTo(0, -32, dir * 44, -24);
     ctx.stroke();
-  } else if (shape === 'tareme') {
-    ctx.lineWidth = 12;
+  } else if (shape === 'tareme' || shape === 'sad') {
+    ctx.lineWidth = 11;
     ctx.beginPath();
     ctx.moveTo(-dir * 52, -16);
     ctx.bezierCurveTo(-dir * 20, -56, dir * 32, -46, dir * 58, 10);
     ctx.stroke();
-  } else if (shape === 'tsurime') {
-    ctx.lineWidth = 13;
+    // Soft double-eyelid crease
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(70, 40, 55, 0.52)';
+    ctx.beginPath();
+    ctx.moveTo(-dir * 40, -34);
+    ctx.quadraticCurveTo(dir * 6, -64, dir * 50, -20);
+    ctx.stroke();
+  } else if (shape === 'tsurime' || shape === 'angry') {
+    ctx.lineWidth = 12;
     ctx.beginPath();
     ctx.moveTo(-dir * 52, 8);
     ctx.bezierCurveTo(-dir * 24, -44, dir * 24, -48, dir * 64, -26);
     ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(70, 40, 55, 0.52)';
+    ctx.beginPath();
+    ctx.moveTo(-dir * 38, -24);
+    ctx.quadraticCurveTo(dir * 8, -56, dir * 52, -40);
+    ctx.stroke();
   } else {
     // Round & Sanpaku upper lash arch
-    ctx.lineWidth = 13;
+    ctx.lineWidth = 11.5;
     ctx.beginPath();
     ctx.ellipse(0, 4, 53, 54, 0, Math.PI * 1.08, Math.PI * 1.92);
     ctx.stroke();
-    // Winged outer lash
-    ctx.lineWidth = 8;
+    // Delicate double-eyelid crease above lash
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(70, 40, 55, 0.52)';
     ctx.beginPath();
-    ctx.moveTo(dir * 48, -12);
-    ctx.lineTo(dir * 63, -24);
+    ctx.ellipse(0, -10, 46, 52, 0, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+  }
+
+  // Delicate feathered upper eyelashes (characteristic of the 10 Anime Eye Styles chart!)
+  ctx.strokeStyle = '#241733';
+  ctx.lineWidth = 4.5;
+  const lashOffsets = [
+    [dir * 20, -45, dir * 30, -58],
+    [dir * 36, -34, dir * 50, -47],
+    [dir * 48, -18, dir * 64, -28],
+    [dir * 52, -4, dir * 66, -10],
+  ];
+  for (const [x1, y1, x2, y2] of lashOffsets) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
     ctx.stroke();
   }
 
   // Subtle lower lash
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
   ctx.arc(0, 12, 44, Math.PI * 0.28, Math.PI * 0.72);
   ctx.stroke();
