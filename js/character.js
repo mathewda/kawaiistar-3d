@@ -1255,6 +1255,176 @@ export class AnimeCharacter {
         leaf.rotation.z = side * 0.45;
         petGroup.add(leaf);
       }
+    } else if (petType === 'goat') {
+      // Cute Goat: curved horns, floppy ears, tiny beard
+      const hornMat = this.toonMat('#d6c3a5');
+      for (const side of [-1, 1]) {
+        const horn = this.makePart(new THREE.ConeGeometry(0.028, 0.13, 8), hornMat);
+        horn.position.set(side * 0.07, 0.19, -0.02);
+        horn.rotation.z = -side * 0.35;
+        horn.rotation.x = -0.35;
+        petGroup.add(horn);
+
+        const ear = this.makePart(new THREE.CapsuleGeometry(0.025, 0.08, 6, 8), petMat);
+        ear.position.set(side * 0.16, 0.06, 0);
+        ear.rotation.z = side * 1.1;
+        petGroup.add(ear);
+      }
+      const snout = this.makePart(new THREE.SphereGeometry(0.065, 12, 10), whiteMat);
+      snout.position.set(0, -0.03, 0.13);
+      petGroup.add(snout);
+      const beard = this.makePart(new THREE.ConeGeometry(0.03, 0.08, 6), whiteMat, 0);
+      beard.rotation.x = Math.PI;
+      beard.position.set(0, -0.10, 0.13);
+      petGroup.add(beard);
+    } else if (petType === 'duck') {
+      // Chubby Duck: flat orange bill + tiny wings + top tuft
+      const billMat = this.toonMat('#ff9f1c');
+      const bill = this.makePart(new THREE.SphereGeometry(0.065, 12, 10), billMat);
+      bill.scale.set(1.2, 0.45, 1.1);
+      bill.position.set(0, -0.02, 0.16);
+      petGroup.add(bill);
+      for (const side of [-1, 1]) {
+        const wing = this.makePart(new THREE.SphereGeometry(0.07, 10, 10), petMat);
+        wing.scale.set(0.45, 0.85, 1.1);
+        wing.position.set(side * 0.16, -0.02, 0);
+        petGroup.add(wing);
+      }
+      const tuft = this.makePart(new THREE.ConeGeometry(0.025, 0.07, 6), petMat, 0);
+      tuft.position.set(0, 0.18, 0.02);
+      petGroup.add(tuft);
+    } else if (petType === 'sloth') {
+      // Sleepy Sloth: cream face mask, dark eye patches, cute claws
+      const mask = this.makePart(new THREE.SphereGeometry(0.125, 14, 12), this.toonMat('#f5e6d3'), 0);
+      mask.scale.set(1.05, 0.85, 0.45);
+      mask.position.set(0, 0.01, 0.11);
+      petGroup.add(mask);
+      const patchMat = this.toonMat('#5a3a29');
+      for (const side of [-1, 1]) {
+        const patch = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), patchMat);
+        patch.scale.set(1.2, 0.8, 0.3);
+        patch.position.set(side * 0.055, 0.02, 0.145);
+        petGroup.add(patch);
+        const paw = this.makePart(new THREE.CapsuleGeometry(0.032, 0.08, 6, 8), patchMat);
+        paw.position.set(side * 0.14, -0.06, 0.06);
+        paw.rotation.z = side * 0.4;
+        petGroup.add(paw);
+      }
+    } else if (petType === 'trex') {
+      // Tiny T-Rex: chunky snout, tiny front arms, dino tail & back spikes
+      const snout = this.makePart(new THREE.BoxGeometry(0.15, 0.11, 0.14), petMat);
+      snout.position.set(0, 0.02, 0.14);
+      petGroup.add(snout);
+      const tail = this.makePart(new THREE.ConeGeometry(0.08, 0.24, 10), petMat);
+      tail.rotation.x = -Math.PI / 2.2;
+      tail.position.set(0, -0.04, -0.22);
+      petGroup.add(tail);
+      for (const side of [-1, 1]) {
+        const tinyArm = this.makePart(new THREE.CapsuleGeometry(0.02, 0.05, 6, 8), petMat);
+        tinyArm.position.set(side * 0.12, -0.05, 0.10);
+        tinyArm.rotation.x = 0.8;
+        petGroup.add(tinyArm);
+      }
+      const spikeMat = this.toonMat('#ffd166');
+      for (let i = 0; i < 3; i++) {
+        const sp = this.makePart(new THREE.ConeGeometry(0.026, 0.06, 6), spikeMat, 0);
+        sp.position.set(0, 0.16 - i * 0.06, -0.04 - i * 0.08);
+        petGroup.add(sp);
+      }
+    } else if (petType === 'giraffe') {
+      // Tiny Giraffe: tall neck, little ossicone horns, brown spots
+      const neck = this.makePart(new THREE.CylinderGeometry(0.055, 0.075, 0.24, 12), petMat);
+      neck.position.set(0, 0.14, 0.04);
+      petGroup.add(neck);
+      const head = this.makePart(new THREE.SphereGeometry(0.095, 14, 12), petMat);
+      head.position.set(0, 0.28, 0.07);
+      petGroup.add(head);
+      const spotMat = this.toonMat('#8d5524');
+      for (const side of [-1, 1]) {
+        const horn = this.makePart(new THREE.CylinderGeometry(0.012, 0.012, 0.07, 8), spotMat, 0);
+        horn.position.set(side * 0.04, 0.37, 0.06);
+        petGroup.add(horn);
+        const gEye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), eyeMat);
+        gEye.position.set(side * 0.04, 0.29, 0.155);
+        petGroup.add(gEye);
+        const spot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), spotMat);
+        spot.position.set(side * 0.12, 0.0, 0.06);
+        petGroup.add(spot);
+      }
+    } else if (petType === 'hippo') {
+      // Little Hippo: big round snout, tiny ears, two cute tusks
+      const snout = this.makePart(new THREE.SphereGeometry(0.11, 14, 12), petMat);
+      snout.scale.set(1.2, 0.8, 0.9);
+      snout.position.set(0, -0.02, 0.14);
+      petGroup.add(snout);
+      for (const side of [-1, 1]) {
+        const ear = this.makePart(new THREE.SphereGeometry(0.038, 10, 10), petMat);
+        ear.position.set(side * 0.10, 0.14, 0.0);
+        petGroup.add(ear);
+        const tusk = this.makePart(new THREE.ConeGeometry(0.018, 0.045, 6), whiteMat, 0);
+        tusk.position.set(side * 0.06, -0.07, 0.21);
+        petGroup.add(tusk);
+      }
+    } else if (petType === 'crab') {
+      // Happy Crab: wide shell, raised pincer claws, eye stalks
+      body.scale.set(1.35, 0.72, 1.0);
+      for (const side of [-1, 1]) {
+        const stalk = this.makePart(new THREE.CylinderGeometry(0.012, 0.012, 0.09, 8), petMat, 0);
+        stalk.position.set(side * 0.06, 0.14, 0.08);
+        petGroup.add(stalk);
+        const cEye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), eyeMat);
+        cEye.position.set(side * 0.06, 0.19, 0.09);
+        petGroup.add(cEye);
+        const claw = this.makePart(new THREE.SphereGeometry(0.065, 10, 10), petMat);
+        claw.scale.set(1.2, 0.85, 0.8);
+        claw.position.set(side * 0.24, 0.08, 0.08);
+        petGroup.add(claw);
+      }
+    } else if (petType === 'spanielCorgi') {
+      // Small black with white spots Cocker Spaniel Corgi mix!
+      const blackMat = this.toonMat('#1f1f28');
+      body.material = blackMat;
+      body.scale.set(1.0, 0.82, 1.45); // Long low corgi body!
+
+      // White chest blaze + white spots + white paws
+      const chest = this.makePart(new THREE.SphereGeometry(0.10, 12, 10), whiteMat, 0);
+      chest.position.set(0, -0.02, 0.17);
+      petGroup.add(chest);
+
+      const spot1 = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), whiteMat);
+      spot1.position.set(0.11, 0.04, -0.04);
+      const spot2 = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), whiteMat);
+      spot2.position.set(-0.10, 0.06, 0.05);
+      petGroup.add(spot1, spot2);
+
+      // Head
+      const head = this.makePart(new THREE.SphereGeometry(0.13, 16, 14), blackMat);
+      head.position.set(0, 0.12, 0.14);
+      petGroup.add(head);
+
+      // White muzzle + nose
+      const muzzle = this.makePart(new THREE.SphereGeometry(0.055, 10, 10), whiteMat, 0);
+      muzzle.position.set(0, 0.09, 0.25);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), eyeMat);
+      nose.position.set(0, 0.11, 0.295);
+      petGroup.add(muzzle, nose);
+
+      // Floppy Cocker Spaniel ears + eyes
+      for (const side of [-1, 1]) {
+        const ear = this.makePart(new THREE.CapsuleGeometry(0.042, 0.12, 8, 10), blackMat);
+        ear.position.set(side * 0.13, 0.08, 0.12);
+        ear.rotation.z = side * 0.22;
+        petGroup.add(ear);
+
+        const dEye = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), whiteMat);
+        dEye.position.set(side * 0.048, 0.14, 0.25);
+        petGroup.add(dEye);
+      }
+
+      // Stubby wagging corgi tail
+      const tail = this.makePart(new THREE.SphereGeometry(0.045, 8, 8), whiteMat);
+      tail.position.set(0, 0.05, -0.23);
+      petGroup.add(tail);
     } else {
       // Classic Star Mochi
       for (const side of [-1, 1]) {

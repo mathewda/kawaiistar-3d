@@ -550,11 +550,19 @@ function renderPanel() {
       )
     );
 
-    const s3 = createSection('🐾 Elemental Pocket-Pals');
+    const s3 = createSection('🐾 Pocket-Pals & Animal Companions');
     s3.appendChild(
       createOptionGrid(
         [
           { id: 'none', label: 'No Pet', emoji: '➖' },
+          { id: 'spanielCorgi', label: 'Spaniel-Corgi', emoji: '🐶' },
+          { id: 'goat', label: 'Cute Goat', emoji: '🐐' },
+          { id: 'duck', label: 'Chubby Duck', emoji: '🦆' },
+          { id: 'sloth', label: 'Sleepy Sloth', emoji: '🦥' },
+          { id: 'trex', label: 'Tiny T-Rex', emoji: '🦖' },
+          { id: 'giraffe', label: 'Tiny Giraffe', emoji: '🦒' },
+          { id: 'hippo', label: 'Little Hippo', emoji: '🦛' },
+          { id: 'crab', label: 'Happy Crab', emoji: '🦀' },
           { id: 'sparkMouse', label: 'Spark Mouse', emoji: '⚡' },
           { id: 'emberFox', label: 'Ember Fox', emoji: '🦊' },
           { id: 'dewAxolotl', label: 'Dew Axolotl', emoji: '💧' },
@@ -637,6 +645,13 @@ function renderPanel() {
           { id: 'clouds', label: 'Dream Clouds', emoji: '☁️' },
           { id: 'cyber', label: 'Cyber Stage', emoji: '⚡' },
           { id: 'studio', label: 'Lavender Studio', emoji: '💜' },
+          { id: 'beach', label: 'Sunny Beach', emoji: '🏖️' },
+          { id: 'forest', label: 'Enchanted Forest', emoji: '🌲' },
+          { id: 'sunset', label: 'Sunset Rooftop', emoji: '🌇' },
+          { id: 'winter', label: 'Snowy Winter', emoji: '❄️' },
+          { id: 'candy', label: 'Candy Kingdom', emoji: '🍭' },
+          { id: 'volcano', label: 'Volcano Arena', emoji: '🌋' },
+          { id: 'cafe', label: 'Cozy Cafe', emoji: '☕' },
         ],
         state.world,
         (v) => setField('world', v, true),
@@ -683,6 +698,14 @@ document.getElementById('btn-photo').onclick = () => {
   const pInfo = PERSONALITIES[state.personality || 'genki'];
   const petLabels = {
     none: 'Solo',
+    spanielCorgi: 'Spaniel-Corgi',
+    goat: 'Cute Goat',
+    duck: 'Chubby Duck',
+    sloth: 'Sleepy Sloth',
+    trex: 'Tiny T-Rex',
+    giraffe: 'Tiny Giraffe',
+    hippo: 'Little Hippo',
+    crab: 'Happy Crab',
     sparkMouse: 'Spark Mouse',
     emberFox: 'Ember Fox',
     dewAxolotl: 'Dew Axolotl',
