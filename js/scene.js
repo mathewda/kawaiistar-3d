@@ -121,7 +121,7 @@ export class StudioScene {
     const h = container.clientHeight || 600;
 
     this.camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
-    this.camera.position.set(0, 1.55, 4.15);
+    this.camera.position.set(0, 1.55, 4.65);
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -253,8 +253,8 @@ export class StudioScene {
   }
 
   resetCamera() {
-    this.camera.position.set(0, 1.55, 4.15);
-    this.controls.target.set(0, 1.15, 0);
+    this.camera.position.set(0, 1.55, 4.65);
+    this.controls.target.set(0, 1.18, 0);
     this.controls.update();
   }
 

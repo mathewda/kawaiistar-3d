@@ -3,37 +3,30 @@ import { createToonGradientMap, createAnimeFaceTexture } from './textures.js';
 
 const HAT_TUCK_TYPES = new Set(['trainerCap', 'capForward', 'capBackward', 'beanie', 'bucketHat', 'witchHat']);
 
-/**
- * Sculpts a SphereGeometry into a true 3D anime head base mesh:
- * rounded cranium, softly tapered cheeks, delicate pointed chin, and smooth front face plane.
- */
-function createAnimeHeadGeometry(radius = 0.42) {
-  const geo = new THREE.SphereGeometry(radius, 40, 36);
+function createAnimeHeadGeometry(radius = 0.30) {
+  const geo = new THREE.SphereGeometry(radius, 42, 36);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     let y = pos.getY(i);
     let z = pos.getZ(i);
 
-    // Note: headMesh is rotated -PI/2 around Y, so +X in local space is the FRONT (+Z world)
+    // +X local is FRONT (+Z world after -PI/2 Y rotation)
     if (y < 0) {
-      // Taper lower half into an anime jawline & delicate pointed chin
-      const t = Math.min(1, -y / radius); // 0 at equator -> 1 at chin
-      const jawTaper = 1.0 - 0.34 * Math.pow(t, 1.35);
+      const t = Math.min(1, -y / radius);
+      // Crisp anime V-jawline and delicate pointed chin like the reference base
+      const jawTaper = 1.0 - 0.52 * Math.pow(t, 1.25);
       z *= jawTaper;
-      x *= 1.0 - 0.16 * Math.pow(t, 1.4);
-      // Slight chin elongation
-      y *= 1.08;
-      // Gently pull chin slightly forward (+X local)
-      if (x > 0) x += 0.025 * Math.pow(t, 1.6);
+      x *= 1.0 - 0.24 * Math.pow(t, 1.3);
+      y *= 1.18;
+      if (x > 0) x += 0.032 * Math.pow(t, 1.5);
     } else {
-      // Slightly fuller upper cranium
-      y *= 0.98;
+      y *= 1.04;
     }
 
-    // Slightly flatten the front face plane (+X local) so eyes sit cleanly
-    if (x > radius * 0.65) {
-      x = radius * 0.65 + (x - radius * 0.65) * 0.78;
+    // Smooth front face plane
+    if (x > radius * 0.62) {
+      x = radius * 0.62 + (x - radius * 0.62) * 0.72;
     }
 
     pos.setXYZ(i, x, y, z);
@@ -43,19 +36,51 @@ function createAnimeHeadGeometry(radius = 0.42) {
 }
 
 /**
- * Creates a sleek sculpted anime torso using LatheGeometry (narrower waist, gentle shoulders & hips).
+ * Sleek 5-heads-tall anime torso (slender waist, graceful hips & shoulders).
  */
 function createAnimeTorsoGeometry() {
   const pts = [
-    new THREE.Vector2(0.0, -0.28),
-    new THREE.Vector2(0.195, -0.27), // hips
-    new THREE.Vector2(0.165, -0.14), // lower waist
-    new THREE.Vector2(0.145, -0.02), // slender anime waist
-    new THREE.Vector2(0.175, 0.14),  // ribcage / chest
-    new THREE.Vector2(0.185, 0.24),  // shoulders
-    new THREE.Vector2(0.085, 0.28),  // collar base
+    new THREE.Vector2(0.0, -0.32),
+    new THREE.Vector2(0.145, -0.30), // hips
+    new THREE.Vector2(0.155, -0.22), // upper hips
+    new THREE.Vector2(0.102, -0.05), // slender waist
+    new THREE.Vector2(0.132, 0.14),  // ribcage / chest
+    new THREE.Vector2(0.145, 0.25),  // shoulders
+    new THREE.Vector2(0.055, 0.30),  // neck base
   ];
   return new THREE.LatheGeometry(pts, 24);
+}
+
+/**
+ * Gracefully tapered anime leg (thigh -> knee -> calf -> slender ankle).
+ */
+function createAnimeLegGeometry() {
+  const pts = [
+    new THREE.Vector2(0.0, -0.92),
+    new THREE.Vector2(0.034, -0.92), // ankle
+    new THREE.Vector2(0.046, -0.72), // calf
+    new THREE.Vector2(0.042, -0.50), // knee
+    new THREE.Vector2(0.062, -0.24), // mid thigh
+    new THREE.Vector2(0.072, 0.0),   // upper thigh
+    new THREE.Vector2(0.0, 0.04),
+  ];
+  return new THREE.LatheGeometry(pts, 18);
+}
+
+/**
+ * Slender tapered anime arm (shoulder -> elbow -> forearm -> wrist).
+ */
+function createAnimeArmGeometry() {
+  const pts = [
+    new THREE.Vector2(0.0, -0.66),
+    new THREE.Vector2(0.026, -0.66), // wrist
+    new THREE.Vector2(0.033, -0.44), // forearm
+    new THREE.Vector2(0.034, -0.32), // elbow
+    new THREE.Vector2(0.042, -0.10), // upper arm
+    new THREE.Vector2(0.046, 0.0),   // shoulder
+    new THREE.Vector2(0.0, 0.03),
+  ];
+  return new THREE.LatheGeometry(pts, 16);
 }
 
 export class AnimeCharacter {
@@ -140,10 +165,6 @@ export class AnimeCharacter {
 
     const bodyGroup = new THREE.Group();
     const isAnimeBody = state.bodyStyle !== 'chibi';
-    if (isAnimeBody) {
-      // Sleek, taller anime proportions matching the 3D anime base reference
-      bodyGroup.scale.set(0.86, 1.18, 0.86);
-    }
     this.root.add(bodyGroup);
     this.pivots.body = bodyGroup;
 
@@ -152,77 +173,91 @@ export class AnimeCharacter {
     const isPants = bottom === 'jeans' || bottom === 'joggers' || bottom === 'cargoPants';
     const isShorts = bottom === 'shorts' || bottom === 'cargoShorts';
 
+    const legY = isAnimeBody ? 0.98 : 0.72;
+    const legX = isAnimeBody ? 0.095 : 0.145;
+
     const buildLeg = (side) => {
       const pivot = new THREE.Group();
-      pivot.position.set(side * 0.145, 0.72, 0);
+      pivot.position.set(side * legX, legY, 0);
 
       // Base skin leg
-      const legMesh = this.makePart(new THREE.CapsuleGeometry(0.08, 0.42, 8, 16), skinMat);
-      legMesh.position.y = -0.26;
+      const legMesh = isAnimeBody
+        ? this.makePart(createAnimeLegGeometry(), skinMat)
+        : this.makePart(new THREE.CapsuleGeometry(0.08, 0.42, 8, 16), skinMat);
+      if (!isAnimeBody) legMesh.position.y = -0.26;
       pivot.add(legMesh);
 
       if (isPants) {
-        const radiusTop = bottom === 'cargoPants' ? 0.108 : 0.095;
-        const radiusBot = bottom === 'joggers' ? 0.082 : bottom === 'cargoPants' ? 0.105 : 0.092;
+        const len = isAnimeBody ? 0.84 : 0.50;
+        const py = isAnimeBody ? -0.44 : -0.26;
+        const rScale = isAnimeBody ? 0.72 : 1.0;
+        const radiusTop = (bottom === 'cargoPants' ? 0.108 : 0.095) * rScale;
+        const radiusBot = (bottom === 'joggers' ? 0.072 : bottom === 'cargoPants' ? 0.102 : 0.082) * rScale;
         const pantLeg = this.makePart(
-          new THREE.CylinderGeometry(radiusTop, radiusBot, 0.50, 16),
+          new THREE.CylinderGeometry(radiusTop, radiusBot, len, 16),
           bottomMat
         );
-        pantLeg.position.y = -0.26;
+        pantLeg.position.y = py;
         pivot.add(pantLeg);
 
         if (bottom === 'joggers') {
-          // Side stripe + elastic cuff
-          const stripe = this.makePart(new THREE.BoxGeometry(0.02, 0.44, 0.03), secondaryMat, 0);
-          stripe.position.set(side * 0.09, -0.24, 0);
+          const stripe = this.makePart(new THREE.BoxGeometry(0.016, len * 0.88, 0.025), secondaryMat, 0);
+          stripe.position.set(side * radiusTop * 0.95, py, 0);
           pivot.add(stripe);
-          const cuff = this.makePart(new THREE.TorusGeometry(0.082, 0.016, 8, 16), secondaryMat, 0);
+          const cuff = this.makePart(new THREE.TorusGeometry(radiusBot, 0.013, 8, 16), secondaryMat, 0);
           cuff.rotation.x = Math.PI / 2;
-          cuff.position.y = -0.50;
+          cuff.position.y = py - len / 2;
           pivot.add(cuff);
         } else if (bottom === 'cargoPants') {
-          // Side cargo pocket
-          const pocket = this.makePart(new THREE.BoxGeometry(0.04, 0.12, 0.09), bottomMat, 1.03);
-          pocket.position.set(side * 0.10, -0.22, 0.01);
+          const pocket = this.makePart(new THREE.BoxGeometry(0.032, 0.12, 0.08), bottomMat, 1.03);
+          pocket.position.set(side * radiusTop, py + 0.04, 0.01);
           pivot.add(pocket);
         } else if (bottom === 'jeans') {
-          // Cuffed denim hem
-          const cuff = this.makePart(new THREE.TorusGeometry(0.092, 0.016, 8, 16), secondaryMat, 0);
+          const cuff = this.makePart(new THREE.TorusGeometry(radiusBot, 0.014, 8, 16), secondaryMat, 0);
           cuff.rotation.x = Math.PI / 2;
-          cuff.position.y = -0.50;
+          cuff.position.y = py - len / 2;
           pivot.add(cuff);
         }
       } else if (isShorts) {
+        const sLen = isAnimeBody ? 0.34 : 0.24;
+        const rScale = isAnimeBody ? 0.76 : 1.0;
         const shortLeg = this.makePart(
-          new THREE.CylinderGeometry(0.098, 0.096, 0.24, 16),
+          new THREE.CylinderGeometry(0.098 * rScale, 0.092 * rScale, sLen, 16),
           bottomMat
         );
-        shortLeg.position.y = -0.13;
+        shortLeg.position.y = -sLen / 2 - 0.02;
         pivot.add(shortLeg);
 
         if (bottom === 'cargoShorts') {
-          const pocket = this.makePart(new THREE.BoxGeometry(0.035, 0.09, 0.08), bottomMat, 1.03);
-          pocket.position.set(side * 0.095, -0.15, 0.01);
+          const pocket = this.makePart(new THREE.BoxGeometry(0.03, 0.09, 0.07), bottomMat, 1.03);
+          pocket.position.set(side * 0.08, -sLen / 2 - 0.02, 0.01);
           pivot.add(pocket);
         }
-        // Short ankle socks
-        const sock = this.makePart(new THREE.CylinderGeometry(0.084, 0.08, 0.14, 14), whiteMat);
-        sock.position.y = -0.46;
+        const sock = this.makePart(new THREE.CylinderGeometry(0.052, 0.044, 0.16, 14), whiteMat);
+        sock.position.y = isAnimeBody ? -0.78 : -0.46;
         pivot.add(sock);
       } else {
-        // Skirt mode: cute knee-high socks
-        const sockMesh = this.makePart(new THREE.CylinderGeometry(0.088, 0.078, 0.30, 16), secondaryMat);
-        sockMesh.position.y = -0.38;
+        // Skirt mode: sleek knee-high socks
+        const sockMesh = isAnimeBody
+          ? this.makePart(new THREE.CylinderGeometry(0.050, 0.038, 0.38, 16), secondaryMat)
+          : this.makePart(new THREE.CylinderGeometry(0.088, 0.078, 0.30, 16), secondaryMat);
+        sockMesh.position.y = isAnimeBody ? -0.68 : -0.38;
         pivot.add(sockMesh);
 
-        const sockTrim = this.makePart(new THREE.TorusGeometry(0.087, 0.012, 8, 20), accentMat, 0);
+        const sockTrim = this.makePart(new THREE.TorusGeometry(isAnimeBody ? 0.051 : 0.087, 0.010, 8, 20), accentMat, 0);
         sockTrim.rotation.x = Math.PI / 2;
-        sockTrim.position.y = -0.24;
+        sockTrim.position.y = isAnimeBody ? -0.50 : -0.24;
         pivot.add(sockTrim);
       }
 
       // Footwear
-      this.buildShoe(pivot, state.shoeStyle || 'maryJane', shoeMat, whiteMat, accentMat);
+      const shoeGroup = new THREE.Group();
+      if (isAnimeBody) {
+        shoeGroup.position.y = -0.32;
+        shoeGroup.scale.set(0.68, 0.72, 0.82);
+      }
+      this.buildShoe(shoeGroup, state.shoeStyle || 'maryJane', shoeMat, whiteMat, accentMat);
+      pivot.add(shoeGroup);
 
       bodyGroup.add(pivot);
       return pivot;
@@ -233,89 +268,102 @@ export class AnimeCharacter {
 
     // --- TORSO & TOPS + SKIRTS ---
     const torsoGroup = new THREE.Group();
-    torsoGroup.position.y = 1.02;
+    torsoGroup.position.y = isAnimeBody ? 1.30 : 1.02;
     bodyGroup.add(torsoGroup);
 
-    // Base torso (sleek sculpted anime waist in anime mode, classic cylinder in chibi mode)
     const torsoGeo = isAnimeBody
       ? createAnimeTorsoGeometry()
       : new THREE.CylinderGeometry(0.19, 0.225, 0.56, 20);
     const torsoMesh = this.makePart(torsoGeo, primaryMat);
     torsoGroup.add(torsoMesh);
 
-    // Neck
-    const neckMesh = this.makePart(new THREE.CylinderGeometry(0.08, 0.095, 0.16, 14), skinMat);
+    // Slender anime neck
+    const neckMesh = isAnimeBody
+      ? this.makePart(new THREE.CylinderGeometry(0.048, 0.058, 0.16, 14), skinMat)
+      : this.makePart(new THREE.CylinderGeometry(0.08, 0.095, 0.16, 14), skinMat);
     neckMesh.position.y = 0.34;
     torsoGroup.add(neckMesh);
 
-    // Build Top & Bottom-Waist (skirt or waistband)
     this.buildTop(torsoGroup, state, primaryMat, secondaryMat, accentMat);
     this.buildBottomWaist(torsoGroup, state, bottomMat, secondaryMat, accentMat);
 
-    // --- ARMS (sleeve length adapts to topStyle) ---
+    // --- ARMS (sleek tapered arms in anime mode) ---
     const top = state.topStyle || 'magical';
     const isLongSleeve = ['longsleeve', 'raglan', 'layered', 'flannel', 'hoodie', 'varsity'].includes(top);
 
     const buildArm = (side) => {
       const pivot = new THREE.Group();
-      pivot.position.set(side * 0.25, 1.24, 0);
+      pivot.position.set(side * (isAnimeBody ? 0.175 : 0.25), isAnimeBody ? 1.54 : 1.24, 0);
 
       const sleeveMat =
         top === 'sailor' || top === 'raglan' || top === 'varsity'
           ? secondaryMat
           : primaryMat;
 
-      const sleeveRadius = top === 'hoodie' || top === 'varsity' ? 0.105 : 0.092;
+      const sleeveRadius = isAnimeBody ? 0.062 : (top === 'hoodie' || top === 'varsity' ? 0.105 : 0.092);
       const sleeve = this.makePart(new THREE.SphereGeometry(sleeveRadius, 14, 14), sleeveMat);
-      sleeve.scale.set(1, 1.2, 1);
-      sleeve.position.y = -0.04;
+      sleeve.scale.set(1, 1.15, 1);
+      sleeve.position.y = -0.02;
       pivot.add(sleeve);
 
       if (top === 'layered') {
-        // Short sleeve outer + long sleeve undershirt
-        const shortOuter = this.makePart(new THREE.CylinderGeometry(0.082, 0.078, 0.16, 12), primaryMat);
+        const shortOuter = this.makePart(new THREE.CylinderGeometry(isAnimeBody ? 0.052 : 0.082, isAnimeBody ? 0.048 : 0.078, 0.18, 12), primaryMat);
         shortOuter.position.y = -0.10;
         pivot.add(shortOuter);
-        const underArm = this.makePart(new THREE.CapsuleGeometry(0.062, 0.34, 8, 14), secondaryMat);
-        underArm.position.y = -0.25;
+        const underArm = isAnimeBody
+          ? this.makePart(createAnimeArmGeometry(), secondaryMat)
+          : this.makePart(new THREE.CapsuleGeometry(0.062, 0.34, 8, 14), secondaryMat);
+        if (!isAnimeBody) underArm.position.y = -0.25;
         pivot.add(underArm);
       } else {
         const armMat = isLongSleeve ? sleeveMat : skinMat;
-        const armMesh = this.makePart(new THREE.CapsuleGeometry(0.062, 0.34, 8, 14), armMat);
-        armMesh.position.y = -0.25;
+        const armMesh = isAnimeBody
+          ? this.makePart(createAnimeArmGeometry(), armMat)
+          : this.makePart(new THREE.CapsuleGeometry(0.062, 0.34, 8, 14), armMat);
+        if (!isAnimeBody) armMesh.position.y = -0.25;
         pivot.add(armMesh);
       }
 
-      // Wrist cuff
+      const wristY = isAnimeBody ? -0.62 : -0.39;
       if (isLongSleeve || top === 'magical' || top === 'sailor') {
         const cuffMat = top === 'varsity' ? accentMat : secondaryMat;
-        const cuff = this.makePart(new THREE.TorusGeometry(0.066, 0.015, 8, 16), cuffMat, 0);
+        const cuff = this.makePart(new THREE.TorusGeometry(isAnimeBody ? 0.036 : 0.066, 0.012, 8, 16), cuffMat, 0);
         cuff.rotation.x = Math.PI / 2;
-        cuff.position.y = -0.39;
+        cuff.position.y = wristY;
         pivot.add(cuff);
       }
 
-      // Hand + optional fingerless trainer gloves
-      const hand = this.makePart(new THREE.SphereGeometry(0.068, 12, 12), skinMat);
-      hand.position.y = -0.46;
+      // Graceful sculpted hand (tapered anime palm + fingers instead of ball mitten)
+      const hand = isAnimeBody
+        ? this.makePart(new THREE.ConeGeometry(0.036, 0.13, 10), skinMat)
+        : this.makePart(new THREE.SphereGeometry(0.068, 12, 12), skinMat);
+      if (isAnimeBody) {
+        hand.rotation.x = Math.PI;
+        hand.scale.set(1.1, 1, 0.52);
+        hand.position.y = -0.72;
+      } else {
+        hand.position.y = -0.46;
+      }
       pivot.add(hand);
 
       if (state.gloves) {
-        const glovePalm = this.makePart(new THREE.CylinderGeometry(0.068, 0.064, 0.08, 12), this.toonMat('#241c33'), 1.03);
-        glovePalm.position.y = -0.43;
+        const glovePalm = this.makePart(new THREE.CylinderGeometry(isAnimeBody ? 0.036 : 0.068, isAnimeBody ? 0.032 : 0.064, 0.08, 12), this.toonMat('#241c33'), 1.03);
+        glovePalm.position.y = wristY - 0.04;
         pivot.add(glovePalm);
-        const gloveCuff = this.makePart(new THREE.TorusGeometry(0.066, 0.016, 8, 14), accentMat, 0);
+        const gloveCuff = this.makePart(new THREE.TorusGeometry(isAnimeBody ? 0.036 : 0.066, 0.014, 8, 14), accentMat, 0);
         gloveCuff.rotation.x = Math.PI / 2;
-        gloveCuff.position.y = -0.39;
+        gloveCuff.position.y = wristY;
         pivot.add(gloveCuff);
       }
 
-      // Handheld Adventure Prop in right hand (side === 1)
       if (side === 1 && state.handProp && state.handProp !== 'none') {
-        this.buildHandProp(pivot, state.handProp, accentMat);
+        const propWrap = new THREE.Group();
+        if (isAnimeBody) propWrap.position.y = -0.24;
+        this.buildHandProp(propWrap, state.handProp, accentMat);
+        pivot.add(propWrap);
       }
 
-      pivot.rotation.z = side * 0.18;
+      pivot.rotation.z = side * (isAnimeBody ? 0.24 : 0.18);
       bodyGroup.add(pivot);
       return pivot;
     };
@@ -325,8 +373,8 @@ export class AnimeCharacter {
 
     // --- HEAD & ANIME FACE ---
     const headPivot = new THREE.Group();
-    headPivot.position.y = 1.44;
-    const baseHeadScale = isAnimeBody ? 0.82 : 1.0;
+    headPivot.position.y = isAnimeBody ? 1.72 : 1.44;
+    const baseHeadScale = isAnimeBody ? 0.72 : 1.0;
     headPivot.scale.setScalar((state.headScale || 1.0) * baseHeadScale);
     bodyGroup.add(headPivot);
     this.pivots.head = headPivot;
