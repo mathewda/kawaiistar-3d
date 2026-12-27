@@ -54,10 +54,24 @@ export function createAnimeFaceTexture(state, isBlinking = false) {
   // 4. Eyebrows
   drawEyebrows(ctx, state, cx, eyeY, eyeSpacing);
 
-  // 5. Cute anime nose dot
-  ctx.fillStyle = 'rgba(155, 100, 90, 0.38)';
+  // 5. Defined anime nose bridge shadow & highlight
+  ctx.fillStyle = 'rgba(150, 95, 85, 0.32)';
   ctx.beginPath();
-  ctx.arc(cx, eyeY + 72, 4, 0, Math.PI * 2);
+  ctx.moveTo(cx + 2, eyeY + 46);
+  ctx.lineTo(cx + 12, eyeY + 74);
+  ctx.lineTo(cx - 2, eyeY + 78);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.beginPath();
+  ctx.ellipse(cx - 3, eyeY + 64, 4, 10, 0.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Subtle lower-lip shadow for 3D mouth definition
+  ctx.fillStyle = 'rgba(165, 100, 105, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(cx, eyeY + 144, 18, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // 6. Mouth

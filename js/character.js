@@ -3,30 +3,56 @@ import { createToonGradientMap, createAnimeFaceTexture } from './textures.js';
 
 const HAT_TUCK_TYPES = new Set(['trainerCap', 'capForward', 'capBackward', 'beanie', 'bucketHat', 'witchHat']);
 
-function createAnimeHeadGeometry(radius = 0.30) {
-  const geo = new THREE.SphereGeometry(radius, 42, 36);
+function createAnimeHeadGeometry(radius = 0.42) {
+  const geo = new THREE.SphereGeometry(radius, 56, 48);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     let y = pos.getY(i);
     let z = pos.getZ(i);
 
-    // +X local is FRONT (+Z world after -PI/2 Y rotation)
+    // +X local is FRONT (+Z world after -PI/2 Y rotation), ±Z is left/right
+    const ny = y / radius;
+    const nz = z / radius;
+    const absZ = Math.abs(nz);
+
     if (y < 0) {
-      const t = Math.min(1, -y / radius);
-      // Soft, smooth anime heart-shaped jawline & delicate chin
-      const jawTaper = 1.0 - 0.30 * Math.pow(t, 1.45);
+      const t = Math.min(1, -ny);
+      // Defined anime jawline tapering cleanly into a delicate chin
+      const jawTaper = 1.0 - 0.34 * Math.pow(t, 1.35);
       z *= jawTaper;
-      x *= 1.0 - 0.14 * Math.pow(t, 1.45);
-      y *= 1.08;
-      if (x > 0) x += 0.022 * Math.pow(t, 1.6);
+      x *= 1.0 - 0.14 * Math.pow(t, 1.4);
+      y *= 1.09;
+      if (x > 0) x += 0.024 * Math.pow(t, 1.5);
     } else {
       y *= 1.02;
     }
 
-    // Smooth front face plane
-    if (x > radius * 0.62) {
-      x = radius * 0.62 + (x - radius * 0.62) * 0.72;
+    // Front face 3D sculpting (only on front hemisphere x > 0)
+    if (x > 0) {
+      const frontMask = Math.min(1, x / (radius * 0.6));
+
+      // 1. Subtle recessed 3D eye sockets
+      const eyeSocket = Math.exp(-Math.pow((ny - 0.01) / 0.18, 2) - Math.pow((absZ - 0.40) / 0.22, 2));
+      x -= 0.026 * eyeSocket * frontMask;
+
+      // 2. Soft brow ridge above eye sockets
+      const browRidge = Math.exp(-Math.pow((ny - 0.22) / 0.12, 2) - Math.pow((absZ - 0.36) / 0.28, 2));
+      x += 0.016 * browRidge * frontMask;
+
+      // 3. Soft anime cheekbones below outer eyes
+      const cheek = Math.exp(-Math.pow((ny + 0.20) / 0.18, 2) - Math.pow((absZ - 0.46) / 0.24, 2));
+      x += 0.020 * cheek * frontMask;
+
+      // 4. Integrated sculpted 3D anime nose bridge & tip
+      const noseBridge = Math.exp(-Math.pow((ny + 0.14) / 0.14, 2) - Math.pow(nz / 0.09, 2));
+      const noseTip = Math.exp(-Math.pow((ny + 0.22) / 0.07, 2) - Math.pow(nz / 0.075, 2));
+      x += (0.022 * noseBridge + 0.028 * noseTip) * frontMask;
+
+      // 5. Subtle 3D lip contour & chin dimple
+      const lips = Math.exp(-Math.pow((ny + 0.40) / 0.08, 2) - Math.pow(nz / 0.16, 2));
+      const chinIndent = Math.exp(-Math.pow((ny + 0.52) / 0.06, 2) - Math.pow(nz / 0.14, 2));
+      x += (0.014 * lips - 0.010 * chinIndent) * frontMask;
     }
 
     pos.setXYZ(i, x, y, z);
@@ -395,11 +421,7 @@ export class AnimeCharacter {
     headMesh.scale.set(1.0, 0.96, 0.94);
     headPivot.add(headMesh);
 
-    // Subtle 3D sculpted anime nose tip
-    const nose = this.makePart(new THREE.ConeGeometry(0.022, 0.045, 8), skinMat, 0);
-    nose.rotation.x = Math.PI / 2.2;
-    nose.position.set(0, 0.21, 0.37);
-    headPivot.add(nose);
+    // (3D nose bridge & tip are now sculpted directly into the head mesh!)
 
     // Ears
     for (const side of [-1, 1]) {
