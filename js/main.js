@@ -414,6 +414,24 @@ function renderPanel() {
     sTop.appendChild(createSwatches(OUTFIT_PALETTE, state.outfitPrimary, (c) => setField('outfitPrimary', c)));
     sTop.appendChild(createToggle('🧤 Fingerless Trainer Gloves', !!state.gloves, (v) => setField('gloves', v)));
 
+    const sEmblem = createSection('🎨 Chest Emblem Graphic');
+    sEmblem.appendChild(
+      createOptionGrid(
+        [
+          { id: 'none', label: 'None', emoji: '➖' },
+          { id: 'bolt', label: 'Bolt', emoji: '⚡' },
+          { id: 'flame', label: 'Flame', emoji: '🔥' },
+          { id: 'drop', label: 'Water', emoji: '💧' },
+          { id: 'leaf', label: 'Leaf', emoji: '🍃' },
+          { id: 'star', label: 'Star', emoji: '⭐' },
+          { id: 'heart', label: 'Heart', emoji: '💖' },
+        ],
+        state.shirtEmblem || 'none',
+        (v) => setField('shirtEmblem', v),
+        3
+      )
+    );
+
     const sBot = createSection('👖 Bottoms');
     sBot.appendChild(
       createOptionGrid(
@@ -453,7 +471,7 @@ function renderPanel() {
     sTrim.appendChild(createSwatches(OUTFIT_PALETTE, state.outfitSecondary, (c) => setField('outfitSecondary', c)));
     sTrim.appendChild(createSwatches(OUTFIT_PALETTE, state.outfitAccent, (c) => setField('outfitAccent', c)));
 
-    panelBody.append(sTop, sBot, sShoes, sTrim);
+    panelBody.append(sTop, sEmblem, sBot, sShoes, sTrim);
   } else if (activeTab === 'accessories') {
     const s1 = createSection('🧢 Hats & Headwear');
     s1.appendChild(
@@ -523,6 +541,8 @@ function renderPanel() {
           { id: 'captureSphere', label: 'Capture Sphere', emoji: '🔴' },
           { id: 'fieldDex', label: 'Field Dex', emoji: '📱' },
           { id: 'badgeCase', label: 'Badge Case', emoji: '🏅' },
+          { id: 'boba', label: 'Boba Tea', emoji: '🧋' },
+          { id: 'plushie', label: 'Cute Plushie', emoji: '🧸' },
         ],
         state.handProp || 'none',
         (v) => setField('handProp', v),
@@ -624,9 +644,12 @@ function renderPanel() {
       )
     );
 
-    const s2 = createSection('🎨 Anime Rendering');
+    const s2 = createSection('🎨 Anime Rendering & Photo');
     s2.appendChild(
       createToggle('✏️ Anime Ink Outlines', state.outlineEnabled, (v) => setField('outlineEnabled', v))
+    );
+    s2.appendChild(
+      createToggle('🪪 Trainer Card Photo Frame', state.cardFrame !== false, (v) => setField('cardFrame', v))
     );
 
     panelBody.append(sPers, sCard, s1, s2);
@@ -657,9 +680,38 @@ document.getElementById('btn-photo').onclick = () => {
   flashEl.classList.add('flash');
   setTimeout(() => flashEl.classList.remove('flash'), 60);
   const safeName = (state.name || 'anime-character').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  studio.capturePhoto(`${safeName}-kawaiistar3d.png`);
-  showToast('📸 Photo saved!');
+  const pInfo = PERSONALITIES[state.personality || 'genki'];
+  const petLabels = {
+    none: 'Solo',
+    sparkMouse: 'Spark Mouse',
+    emberFox: 'Ember Fox',
+    dewAxolotl: 'Dew Axolotl',
+    sproutSeed: 'Sprout Seed',
+    starMochi: 'Star Mochi',
+  };
+  const cardInfo =
+    state.cardFrame !== false
+      ? {
+          name: state.name,
+          personalityLabel: pInfo.label,
+          personalityEmoji: pInfo.emoji,
+          elementTag: state.elementTag || 'Starlight',
+          hobbyTag: state.hobbyTag || 'Badge Collector',
+          quirkTag: state.quirkTag || 'Sweet Tooth',
+          petLabel: petLabels[state.petType] || 'Star Mochi',
+        }
+      : null;
+  studio.capturePhoto(`${safeName}-trainer-card.png`, cardInfo);
+  showToast(cardInfo ? '🪪 Trainer Card Photo saved!' : '📸 Photo saved!');
 };
+
+// Interactive Pocket-Pal Petting!
+container.addEventListener('pointerdown', (e) => {
+  if (character.pivots.pet && studio.hitTestObject(e.clientX, e.clientY, character.pivots.pet)) {
+    character.triggerPetFlip();
+    showToast('🐾 Your Pocket-Pal loved that! ✨');
+  }
+});
 
 document.getElementById('btn-reset-cam').onclick = () => {
   studio.resetCamera();
@@ -714,6 +766,31 @@ document.getElementById('btn-save-slot').onclick = () => {
   saveCharacterSlot(state);
   renderSavedList();
   showToast(`Saved ${state.name || 'Character'}! 💾`);
+};
+
+document.getElementById('btn-export-code').onclick = async () => {
+  const code = JSON.stringify(state);
+  try {
+    await navigator.clipboard.writeText(code);
+    showToast('📋 Character Share Code copied!');
+  } catch {
+    window.prompt('Copy your Character Share Code:', code);
+  }
+};
+
+document.getElementById('btn-import-code').onclick = () => {
+  const code = window.prompt('Paste a Character Share Code (JSON):');
+  if (!code) return;
+  try {
+    const parsed = JSON.parse(code);
+    state = { ...DEFAULT_STATE, ...parsed };
+    updateCharacter(true);
+    renderPanel();
+    saveModal.classList.add('hidden');
+    showToast(`Imported ${state.name || 'Character'}! ✨`);
+  } catch {
+    showToast('⚠️ Invalid Share Code');
+  }
 };
 
 updateCharacter(true);

@@ -195,13 +195,110 @@ export class StudioScene {
     this.controls.update();
   }
 
-  capturePhoto(filename = 'kawaiistar-character.png') {
+  capturePhoto(filename = 'kawaiistar-character.png', cardInfo = null) {
     this.renderer.render(this.scene, this.camera);
-    const dataUrl = this.renderer.domElement.toDataURL('image/png');
+    const srcCanvas = this.renderer.domElement;
+
+    if (!cardInfo) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = srcCanvas.toDataURL('image/png');
+      link.click();
+      return;
+    }
+
+    // Composite collectible Trainer Card PNG
+    const out = document.createElement('canvas');
+    const w = 900;
+    const h = 1160;
+    out.width = w;
+    out.height = h;
+    const ctx = out.getContext('2d');
+
+    // Outer card gradient background
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#2a1b4e');
+    bg.addColorStop(1, '#140e29');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Gold/pink inner border
+    ctx.strokeStyle = '#ff8ec7';
+    ctx.lineWidth = 14;
+    ctx.strokeRect(20, 20, w - 40, h - 40);
+
+    // Header bar
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 46px Fredoka, sans-serif';
+    ctx.fillText(`✨ ${cardInfo.name || 'Trainer'}`, 52, 92);
+
+    ctx.fillStyle = '#ffd966';
+    ctx.font = 'bold 28px Nunito, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${cardInfo.personalityEmoji} ${cardInfo.personalityLabel}`, w - 52, 88);
+    ctx.textAlign = 'left';
+
+    // Draw 3D viewport snapshot cropped nicely in center
+    const imgX = 48;
+    const imgY = 124;
+    const imgW = w - 96;
+    const imgH = 770;
+    const srcAspect = srcCanvas.width / srcCanvas.height;
+    const dstAspect = imgW / imgH;
+    let sx = 0, sy = 0, sw = srcCanvas.width, sh = srcCanvas.height;
+    if (srcAspect > dstAspect) {
+      sw = srcCanvas.height * dstAspect;
+      sx = (srcCanvas.width - sw) / 2;
+    } else {
+      sh = srcCanvas.width / dstAspect;
+      sy = (srcCanvas.height - sh) / 2;
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(imgX, imgY, imgW, imgH, 24);
+    ctx.clip();
+    ctx.drawImage(srcCanvas, sx, sy, sw, sh, imgX, imgY, imgW, imgH);
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(imgX, imgY, imgW, imgH, 24);
+    ctx.stroke();
+
+    // Footer bio tags panel
+    ctx.fillStyle = 'rgba(255,255,255,0.09)';
+    ctx.beginPath();
+    ctx.roundRect(48, 922, w - 96, 186, 20);
+    ctx.fill();
+
+    ctx.fillStyle = '#ff9ed2';
+    ctx.font = 'bold 26px Fredoka, sans-serif';
+    ctx.fillText('🪪 TRAINER CARD', 76, 968);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 25px Nunito, sans-serif';
+    ctx.fillText(`✨ Element: ${cardInfo.elementTag}`, 76, 1018);
+    ctx.fillText(`🎯 Hobby: ${cardInfo.hobbyTag}`, 440, 1018);
+    ctx.fillText(`💫 Quirk: ${cardInfo.quirkTag}`, 76, 1068);
+    ctx.fillText(`🐾 Partner: ${cardInfo.petLabel}`, 440, 1068);
+
     const link = document.createElement('a');
     link.download = filename;
-    link.href = dataUrl;
+    link.href = out.toDataURL('image/png');
     link.click();
+  }
+
+  hitTestObject(clientX, clientY, targetObj) {
+    if (!targetObj) return false;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const mouse = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(mouse, this.camera);
+    return raycaster.intersectObject(targetObj, true).length > 0;
   }
 
   update(time, dt) {

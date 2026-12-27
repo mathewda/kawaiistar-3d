@@ -49,6 +49,7 @@ export const DEFAULT_STATE = {
   bottomStyle: 'frillSkirt',   // jeans, shorts, cargoShorts, joggers, cargoPants, pleatedSkirt, frillSkirt
   shoeStyle: 'maryJane',       // lowSneakers, highTops, running, maryJane
   gloves: false,               // fingerless trainer gloves
+  shirtEmblem: 'star',         // none, bolt, flame, drop, leaf, star, heart
   outfitPrimary: '#ff7eb6',
   outfitSecondary: '#ffffff',
   outfitAccent: '#ffd166',
@@ -60,7 +61,7 @@ export const DEFAULT_STATE = {
   headwearColor: '#ff5ca8',
   backAccessory: 'angelWings', // none, backpack, backpackPins, satchel, angelWings, fairyWings, batWings
   wingColor: '#ffffff',
-  handProp: 'none',            // none, captureSphere, fieldDex, badgeCase
+  handProp: 'none',            // none, captureSphere, fieldDex, badgeCase, boba, plushie
   catTail: false,
   petType: 'starMochi',        // none, starMochi, sparkMouse, emberFox, dewAxolotl, sproutSeed
   petColor: '#ffe066',
@@ -70,6 +71,7 @@ export const DEFAULT_STATE = {
   elementTag: 'Starlight',
   hobbyTag: 'Badge Collector',
   quirkTag: 'Sweet Tooth',
+  cardFrame: true,             // Overlay Trainer Card frame on Photo download
 
   // World & Pose
   pose: 'idle',

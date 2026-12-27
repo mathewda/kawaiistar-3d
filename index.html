@@ -105,9 +105,15 @@
         <button id="btn-close-modal" class="close-btn">✕</button>
       </div>
       <div class="modal-body">
-        <div class="save-current-row">
+        <div class="save-current-row" style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="btn-save-slot" class="action-btn btn-magic full-width">
             ✨ Save Current Character
+          </button>
+          <button id="btn-export-code" class="action-btn btn-soft" style="flex:1;">
+            📋 Copy Share Code
+          </button>
+          <button id="btn-import-code" class="action-btn btn-soft" style="flex:1;">
+            📥 Import Code
           </button>
         </div>
         <div id="saved-list" class="saved-list"></div>

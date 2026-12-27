@@ -18,6 +18,7 @@ export class AnimeCharacter {
     this.blinkTexture = null;
     this.isBlinking = false;
     this.blinkTimer = 2.5;
+    this.petFlipTimer = 0;
 
     this.pivots = {
       body: null,
@@ -386,11 +387,6 @@ export class AnimeCharacter {
       collar.rotation.x = Math.PI / 2;
       collar.position.y = 0.27;
       torsoGroup.add(collar);
-
-      // Cute chest graphic star/stripe
-      const badge = this.makePart(new THREE.BoxGeometry(0.14, 0.06, 0.03), accentMat, 0);
-      badge.position.set(0, 0.10, 0.205);
-      torsoGroup.add(badge);
     } else if (top === 'flannel') {
       // Inner white tee panel
       const innerTee = this.makePart(new THREE.BoxGeometry(0.14, 0.48, 0.04), secondaryMat, 0);
@@ -475,6 +471,34 @@ export class AnimeCharacter {
       const gem = this.makePart(new THREE.OctahedronGeometry(0.065, 0), accentMat, 0);
       gem.position.set(0, 0.16, 0.24);
       torsoGroup.add(gem);
+    }
+
+    // Optional Chest Graphic Emblem on casual & trainer tops
+    if (
+      state.shirtEmblem &&
+      state.shirtEmblem !== 'none' &&
+      ['tshirt', 'longsleeve', 'raglan', 'layered', 'hoodie', 'trainerJacket'].includes(top)
+    ) {
+      const emblemMap = { bolt: '⚡', flame: '🔥', drop: '💧', leaf: '🍃', star: '⭐', heart: '💖' };
+      const symbol = emblemMap[state.shirtEmblem];
+      if (symbol) {
+        const c = document.createElement('canvas');
+        c.width = 128;
+        c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.font = '96px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(symbol, 64, 68);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const decal = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.16, 0.16),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+        );
+        decal.position.set(0, 0.10, 0.222);
+        torsoGroup.add(decal);
+      }
     }
   }
 
@@ -1078,9 +1102,39 @@ export class AnimeCharacter {
         caseBox.add(pin);
       });
       g.add(caseBox);
+    } else if (propType === 'boba') {
+      // Cute Boba Milk Tea Cup with straw & tapioca pearls!
+      const cup = this.makePart(new THREE.CylinderGeometry(0.068, 0.052, 0.16, 16), this.toonMat('#f6d7b0'));
+      const lid = this.makePart(new THREE.SphereGeometry(0.068, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), this.toonMat('#ffffff'), 0);
+      lid.position.y = 0.08;
+      const straw = this.makePart(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 8), this.toonMat('#ff6eb4'), 0);
+      straw.position.set(0.015, 0.13, 0);
+      straw.rotation.z = -0.18;
+      const pearls = this.makePart(new THREE.CylinderGeometry(0.055, 0.052, 0.04, 14), this.toonMat('#2b1e2e'), 0);
+      pearls.position.y = -0.06;
+      g.add(cup, lid, straw, pearls);
+    } else if (propType === 'plushie') {
+      // Adorable mini teddy/bunny plushie
+      const pMat = this.toonMat('#ffb3d9');
+      const head = this.makePart(new THREE.SphereGeometry(0.085, 14, 12), pMat);
+      head.position.y = 0.05;
+      const pBody = this.makePart(new THREE.SphereGeometry(0.075, 14, 12), pMat);
+      pBody.position.y = -0.06;
+      for (const s of [-1, 1]) {
+        const ear = this.makePart(new THREE.SphereGeometry(0.035, 10, 10), pMat);
+        ear.position.set(s * 0.065, 0.12, 0);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), new THREE.MeshBasicMaterial({ color: 0x241733 }));
+        eye.position.set(s * 0.028, 0.06, 0.078);
+        g.add(ear, eye);
+      }
+      g.add(head, pBody);
     }
 
     armPivot.add(g);
+  }
+
+  triggerPetFlip() {
+    this.petFlipTimer = 0.85;
   }
 
   buildBackpack(bodyGroup, state, withPins) {
@@ -1356,28 +1410,32 @@ export class AnimeCharacter {
       p.tail.rotation.y = Math.sin(time * 3.8) * 0.35;
     }
     if (p.pet) {
+      p.pet.rotation.x = 0;
       if (pers === 'genki') {
-        // Hops excitedly at feet
         p.pet.position.set(0.68, 0.22 + Math.abs(Math.sin(time * 5.2)) * 0.24, 0.22);
         p.pet.rotation.y = Math.sin(time * 3.0) * 0.35;
       } else if (pers === 'chill') {
-        // Dozes calmly beside shoes
         p.pet.position.set(0.66, 0.16 + Math.sin(time * 1.4) * 0.015, 0.18);
         p.pet.rotation.z = Math.sin(time * 1.4) * 0.08;
       } else if (pers === 'shy') {
-        // Peeks out from behind leg
         p.pet.position.set(-0.46 + Math.sin(time * 1.5) * 0.06, 0.20, -0.18);
         p.pet.rotation.y = 0.35;
       } else if (pers === 'mischievous') {
-        // Bounces in playful circles
         p.pet.position.set(Math.cos(time * 2.4) * 0.72, 0.32 + Math.abs(Math.sin(time * 6.0)) * 0.22, Math.sin(time * 2.4) * 0.55);
         p.pet.rotation.y = -time * 2.4;
       } else {
-        // Orbits gently around shoulder (mysterious / tsundere)
         p.pet.position.x = Math.cos(time * 1.1) * 0.78;
         p.pet.position.z = Math.sin(time * 1.1) * 0.45 + 0.15;
         p.pet.position.y = 1.55 + Math.sin(time * 3.2) * 0.10;
         p.pet.rotation.y = Math.sin(time * 1.5) * 0.35;
+      }
+
+      // Happy flip when petted!
+      if (this.petFlipTimer > 0) {
+        this.petFlipTimer = Math.max(0, this.petFlipTimer - dt);
+        const prog = 1 - this.petFlipTimer / 0.85;
+        p.pet.position.y += Math.sin(prog * Math.PI) * 0.55;
+        p.pet.rotation.x = prog * Math.PI * 2;
       }
     }
   }
