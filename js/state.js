@@ -76,7 +76,7 @@ export const DEFAULT_STATE = {
   // World & Pose
   pose: 'idle',
   world: 'sakura',
-  outlineEnabled: true,
+  outlineEnabled: false,       // Smooth studio 3D look by default (toggleable in World tab)
   headScale: 1.0,
   bodyStyle: 'anime',          // anime (sleek sculpted proportions) or chibi
 };
@@ -483,7 +483,7 @@ export function randomizeState(currentName) {
     quirkTag: pick(QUIRK_TAGS),
     pose: 'idle',
     world: pick(['sakura', 'starry', 'clouds', 'cyber', 'studio']),
-    outlineEnabled: true,
+    outlineEnabled: false,
     headScale: 1.0,
     bodyStyle: 'anime',
   };

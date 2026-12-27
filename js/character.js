@@ -144,6 +144,14 @@ export class AnimeCharacter {
   }
 
   toonMat(color, extra = {}) {
+    if (!this.state?.outlineEnabled) {
+      return new THREE.MeshStandardMaterial({
+        color: new THREE.Color(color),
+        roughness: 0.55,
+        metalness: 0.04,
+        ...extra,
+      });
+    }
     return new THREE.MeshToonMaterial({
       color: new THREE.Color(color),
       gradientMap: this.gradientMap,
@@ -317,6 +325,14 @@ export class AnimeCharacter {
     const torsoMesh = this.makePart(torsoGeo, primaryMat);
     torsoGroup.add(torsoMesh);
 
+    // Smooth sculpted pelvis/hip join connecting torso seamlessly to thighs
+    if (isAnimeBody) {
+      const pelvis = this.makePart(new THREE.SphereGeometry(0.148, 20, 16), bottom === 'frillSkirt' || bottom === 'pleatedSkirt' ? bottomMat : bottomMat);
+      pelvis.scale.set(1.06, 0.85, 0.88);
+      pelvis.position.y = -0.32;
+      torsoGroup.add(pelvis);
+    }
+
     // Slender anime neck
     const neckMesh = isAnimeBody
       ? this.makePart(new THREE.CylinderGeometry(0.048, 0.058, 0.16, 14), skinMat)
@@ -340,10 +356,10 @@ export class AnimeCharacter {
           ? secondaryMat
           : primaryMat;
 
-      const sleeveRadius = isAnimeBody ? 0.062 : (top === 'hoodie' || top === 'varsity' ? 0.105 : 0.092);
+      const sleeveRadius = isAnimeBody ? 0.052 : (top === 'hoodie' || top === 'varsity' ? 0.105 : 0.092);
       const sleeve = this.makePart(new THREE.SphereGeometry(sleeveRadius, 14, 14), sleeveMat);
-      sleeve.scale.set(1, 1.15, 1);
-      sleeve.position.y = -0.02;
+      sleeve.scale.set(1.0, 1.05, 0.95);
+      sleeve.position.y = -0.01;
       pivot.add(sleeve);
 
       if (top === 'layered') {
