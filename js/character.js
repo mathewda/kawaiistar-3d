@@ -83,6 +83,10 @@ export class AnimeCharacter {
     const whiteMat = this.toonMat('#ffffff');
 
     const bodyGroup = new THREE.Group();
+    if (state.bodyStyle === 'anime') {
+      // Sleeker, taller anime proportions like the reference bases
+      bodyGroup.scale.set(0.92, 1.12, 0.92);
+    }
     this.root.add(bodyGroup);
     this.pivots.body = bodyGroup;
 
@@ -261,7 +265,8 @@ export class AnimeCharacter {
     // --- HEAD & ANIME FACE ---
     const headPivot = new THREE.Group();
     headPivot.position.y = 1.44;
-    headPivot.scale.setScalar(state.headScale || 1.0);
+    const baseHeadScale = state.bodyStyle === 'anime' ? 0.86 : 1.0;
+    headPivot.scale.setScalar((state.headScale || 1.0) * baseHeadScale);
     bodyGroup.add(headPivot);
     this.pivots.head = headPivot;
 
@@ -1250,7 +1255,9 @@ export class AnimeCharacter {
           this.faceMat.map = this.faceTexture;
           this.faceMat.needsUpdate = true;
         }
-        this.blinkTimer = 2.4 + Math.random() * 2.8;
+        const rates = { genki: 2.0, chill: 4.2, shy: 2.8, tsundere: 2.5, mysterious: 4.8, mischievous: 1.9 };
+        const baseRate = rates[this.state.personality] || 2.5;
+        this.blinkTimer = baseRate + Math.random() * 1.8;
       }
     }
 

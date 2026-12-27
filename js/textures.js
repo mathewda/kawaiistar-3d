@@ -113,6 +113,16 @@ function drawSingleEye(ctx, x, y, isRight, state, irisColor, isBlinking) {
       ctx.moveTo(-dir * 54, -10);
       ctx.lineTo(dir * 54, -10);
       ctx.bezierCurveTo(dir * 46, 52, -dir * 46, 52, -dir * 54, -10);
+    } else if (shape === 'angry') {
+      // Fierce / angry eyes: steep downward inner corner
+      ctx.moveTo(-dir * 52, -2);
+      ctx.bezierCurveTo(-dir * 18, -24, dir * 24, -46, dir * 56, -24);
+      ctx.bezierCurveTo(dir * 38, 42, -dir * 32, 42, -dir * 52, -2);
+    } else if (shape === 'sad') {
+      // Emotional / teary eyes: drooping outer corner + soft rounded bottom
+      ctx.moveTo(-dir * 52, -20);
+      ctx.bezierCurveTo(-dir * 16, -54, dir * 34, -42, dir * 56, 14);
+      ctx.bezierCurveTo(dir * 36, 54, -dir * 34, 54, -dir * 52, -20);
     } else {
       // Big & Round (and Sanpaku uses round socket with smaller iris)
       ctx.ellipse(0, 4, 52, 55, 0, 0, Math.PI * 2);
@@ -326,6 +336,18 @@ function drawSingleEye(ctx, x, y, isRight, state, irisColor, isBlinking) {
   ctx.beginPath();
   ctx.arc(0, 12, 44, Math.PI * 0.28, Math.PI * 0.72);
   ctx.stroke();
+
+  // Sparkling anime teardrops for Sad / Teary eyes
+  if (shape === 'sad') {
+    ctx.fillStyle = 'rgba(180, 235, 255, 0.92)';
+    ctx.beginPath();
+    ctx.ellipse(dir * 34, 42, 12, 8, dir * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(dir * 31, 40, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   ctx.restore();
 }

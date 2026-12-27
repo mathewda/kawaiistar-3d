@@ -76,6 +76,7 @@ export const DEFAULT_STATE = {
   world: 'sakura',
   outlineEnabled: true,
   headScale: 1.0,
+  bodyStyle: 'chibi',          // chibi, anime (sleeker taller proportions)
 };
 
 export const PERSONALITIES = {
@@ -418,14 +419,33 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 export function randomizeState(currentName) {
   const names = ['Sakura', 'Kai', 'Ren', 'Mochi', 'Yuki', 'Aoi', 'Kira', 'Luna', 'Sora', 'Leo', 'Hana'];
+  const personality = pick(Object.keys(PERSONALITIES));
+  const pInfo = PERSONALITIES[personality];
+  const vibeTops = {
+    genki: ['trainerJacket', 'raglan', 'tshirt', 'magical'],
+    chill: ['hoodie', 'flannel', 'longsleeve', 'layered'],
+    shy: ['hoodie', 'sailor', 'magical'],
+    tsundere: ['varsity', 'cyber', 'trainerJacket'],
+    mysterious: ['witch', 'longsleeve', 'varsity'],
+    mischievous: ['cyber', 'raglan', 'layered', 'tshirt'],
+  };
+  const vibeHats = {
+    genki: ['trainerCap', 'capForward', 'capBackward', 'bow'],
+    chill: ['headphonesHead', 'headphonesNeck', 'beanie', 'bucketHat'],
+    shy: ['bunnyEars', 'bow', 'beanie', 'none'],
+    tsundere: ['catEars', 'capBackward', 'tiara'],
+    mysterious: ['witchHat', 'halo', 'none'],
+    mischievous: ['catEars', 'capBackward', 'headphonesHead'],
+  };
   return {
+    ...DEFAULT_STATE,
     name: currentName || pick(names),
     skinColor: pick(SKIN_PALETTE.slice(0, 6)),
     hairStyle: pick(['twintails', 'long', 'bob', 'buns', 'ponytail', 'shortCrop', 'messySpikes', 'undercut', 'wolfCut', 'halfUp']),
     bangsStyle: pick(['none', 'shortChoppy', 'longSkim', 'curtains', 'swept', 'blunt', 'hime']),
     hairColor: pick(HAIR_PALETTE),
     hairAccent: pick(HAIR_PALETTE),
-    eyeShape: pick(['round', 'tareme', 'tsurime', 'jitome', 'sanpaku']),
+    eyeShape: pInfo.eyeShape,
     irisStyle: pick(['gradient', 'jewel', 'watercolor', 'concentric', 'ombre']),
     eyeColor: pick(EYE_PALETTE),
     eyeColorSecondary: pick(EYE_PALETTE),
@@ -434,29 +454,36 @@ export function randomizeState(currentName) {
     pupilStyle: pick(['oval', 'oval', 'cat', 'star', 'heart', 'diamond', 'ring']),
     catchlightStyle: pick(['doubleDot', 'sparkle', 'crescent', 'off']),
     eyebrowStyle: pick(['soft', 'thick', 'sharp', 'notched']),
-    blushStyle: pick(['soft', 'nose', 'freckles', 'scratches', 'none']),
-    faceSticker: pick(['none', 'none', 'star', 'heart', 'bandaid', 'beautyMark']),
-    expression: pick(['happy', 'wink', 'cat', 'surprised', 'shy']),
+    blushStyle: pick(['soft', 'nose', 'cheekDots', 'cheekSparks', 'freckles', 'scratches', 'none']),
+    faceSticker: pick(['none', 'none', 'star', 'heart', 'bandaid', 'noseBandage', 'beautyMark']),
+    expression: pInfo.expression,
     eyewear: pick(['none', 'none', 'none', 'round', 'square', 'sunglasses']),
-    topStyle: pick(['tshirt', 'longsleeve', 'raglan', 'layered', 'flannel', 'hoodie', 'varsity', 'magical', 'sailor', 'cyber', 'witch']),
+    topStyle: pick(vibeTops[personality]),
     bottomStyle: pick(['jeans', 'shorts', 'cargoShorts', 'joggers', 'cargoPants', 'pleatedSkirt', 'frillSkirt']),
     shoeStyle: pick(['lowSneakers', 'highTops', 'running', 'maryJane']),
+    gloves: Math.random() < 0.35,
     outfitPrimary: pick(OUTFIT_PALETTE),
     outfitSecondary: pick(['#ffffff', '#fff2fa', '#2b2540', '#e8f6ff', '#ff5978']),
     outfitAccent: pick(OUTFIT_PALETTE),
     bottomColor: pick(OUTFIT_PALETTE),
     shoeColor: pick(OUTFIT_PALETTE),
-    headwear: pick(['none', 'capForward', 'capBackward', 'beanie', 'bucketHat', 'headphonesHead', 'headphonesNeck', 'bow', 'catEars', 'bunnyEars', 'witchHat', 'tiara', 'halo']),
+    headwear: pick(vibeHats[personality]),
     headwearColor: pick(OUTFIT_PALETTE),
-    backAccessory: pick(['none', 'none', 'angelWings', 'fairyWings', 'batWings']),
-    wingColor: pick(['#ffffff', '#ff9ed2', '#80f5df', '#b78bfa', '#ffe066']),
+    backAccessory: pick(['none', 'backpack', 'backpackPins', 'satchel', 'angelWings', 'fairyWings', 'batWings']),
+    wingColor: pick(['#ffffff', '#ff9ed2', '#80f5df', '#b78bfa', '#ffe066', '#2563eb']),
+    handProp: pick(['none', 'none', 'captureSphere', 'fieldDex', 'badgeCase']),
     catTail: Math.random() < 0.25,
-    companionPet: Math.random() < 0.5,
+    petType: pick(['none', 'sparkMouse', 'emberFox', 'dewAxolotl', 'sproutSeed', 'starMochi']),
     petColor: pick(OUTFIT_PALETTE),
-    pose: pick(['idle', 'wave', 'idol', 'cheer', 'float', 'spin']),
+    personality,
+    elementTag: pick(ELEMENT_TAGS),
+    hobbyTag: pick(HOBBY_TAGS),
+    quirkTag: pick(QUIRK_TAGS),
+    pose: 'idle',
     world: pick(['sakura', 'starry', 'clouds', 'cyber', 'studio']),
     outlineEnabled: true,
     headScale: 1.0,
+    bodyStyle: pick(['chibi', 'anime']),
   };
 }
 

@@ -236,6 +236,8 @@ function renderPanel() {
           { id: 'tsurime', label: 'Tsurime (Sharp)', emoji: '😎' },
           { id: 'jitome', label: 'Jitome (Sleepy)', emoji: '😒' },
           { id: 'sanpaku', label: 'Sanpaku (Small)', emoji: '👁️' },
+          { id: 'sad', label: 'Sad / Teary', emoji: '😢' },
+          { id: 'angry', label: 'Fierce / Angry', emoji: '😠' },
         ],
         state.eyeShape,
         (v) => setField('eyeShape', v),
@@ -354,6 +356,18 @@ function renderPanel() {
         state.faceSticker,
         (v) => setField('faceSticker', v),
         3
+      )
+    );
+
+    sExtras.appendChild(
+      createOptionGrid(
+        [
+          { id: 'chibi', label: 'Chibi Proportions', emoji: '🧸' },
+          { id: 'anime', label: 'Tall Anime Base', emoji: '✨' },
+        ],
+        state.bodyStyle || 'chibi',
+        (v) => setField('bodyStyle', v),
+        2
       )
     );
 
