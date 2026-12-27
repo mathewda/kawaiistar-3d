@@ -39,29 +39,37 @@ export const DEFAULT_STATE = {
 
   // Eyebrows & Face Details
   eyebrowStyle: 'soft',        // soft, thick, sharp, notched
-  blushStyle: 'soft',          // soft, nose, freckles, scratches, none
-  faceSticker: 'none',         // none, star, heart, bandaid, beautyMark
+  blushStyle: 'soft',          // soft, nose, freckles, scratches, cheekDots, cheekSparks, none
+  faceSticker: 'none',         // none, star, heart, bandaid, noseBandage, beautyMark
   expression: 'happy',         // happy, wink, cat, surprised, shy
   eyewear: 'none',             // none, round, square, sunglasses
 
   // Mix-and-Match Outfit
-  topStyle: 'magical',         // tshirt, longsleeve, raglan, layered, flannel, hoodie, varsity, magical, sailor, cyber, witch
+  topStyle: 'magical',         // tshirt, longsleeve, raglan, layered, flannel, hoodie, varsity, trainerJacket, magical, sailor, cyber, witch
   bottomStyle: 'frillSkirt',   // jeans, shorts, cargoShorts, joggers, cargoPants, pleatedSkirt, frillSkirt
   shoeStyle: 'maryJane',       // lowSneakers, highTops, running, maryJane
+  gloves: false,               // fingerless trainer gloves
   outfitPrimary: '#ff7eb6',
   outfitSecondary: '#ffffff',
   outfitAccent: '#ffd166',
   bottomColor: '#ff7eb6',
   shoeColor: '#ff5ca8',
 
-  // Headwear & Extras
-  headwear: 'bow',             // none, capForward, capBackward, beanie, bucketHat, headphonesHead, headphonesNeck, bow, catEars, bunnyEars, witchHat, tiara, halo
+  // Headwear, Bags, Props & Pocket-Pals
+  headwear: 'bow',             // none, trainerCap, capForward, capBackward, beanie, bucketHat, headphonesHead, headphonesNeck, bow, catEars, bunnyEars, witchHat, tiara, halo
   headwearColor: '#ff5ca8',
-  backAccessory: 'angelWings', // none, angelWings, fairyWings, batWings
+  backAccessory: 'angelWings', // none, backpack, backpackPins, satchel, angelWings, fairyWings, batWings
   wingColor: '#ffffff',
+  handProp: 'none',            // none, captureSphere, fieldDex, badgeCase
   catTail: false,
-  companionPet: true,
+  petType: 'starMochi',        // none, starMochi, sparkMouse, emberFox, dewAxolotl, sproutSeed
   petColor: '#ffe066',
+
+  // Personality & Trainer Card
+  personality: 'genki',        // genki, chill, shy, tsundere, mysterious, mischievous
+  elementTag: 'Starlight',
+  hobbyTag: 'Badge Collector',
+  quirkTag: 'Sweet Tooth',
 
   // World & Pose
   pose: 'idle',
@@ -70,7 +78,111 @@ export const DEFAULT_STATE = {
   headScale: 1.0,
 };
 
+export const PERSONALITIES = {
+  genki: {
+    label: 'Genki',
+    emoji: '⚡',
+    desc: 'Upbeat & Bold',
+    expression: 'happy',
+    eyeShape: 'round',
+    blinkRate: 2.2,
+  },
+  chill: {
+    label: 'Chill',
+    emoji: '🎧',
+    desc: 'Cool & Relaxed',
+    expression: 'happy',
+    eyeShape: 'jitome',
+    blinkRate: 4.0,
+  },
+  shy: {
+    label: 'Shy',
+    emoji: '🌸',
+    desc: 'Sweet & Gentle',
+    expression: 'shy',
+    eyeShape: 'tareme',
+    blinkRate: 2.8,
+  },
+  tsundere: {
+    label: 'Feisty',
+    emoji: '🔥',
+    desc: 'Confident & Sassy',
+    expression: 'shy',
+    eyeShape: 'tsurime',
+    blinkRate: 2.5,
+  },
+  mysterious: {
+    label: 'Mysterious',
+    emoji: '🌙',
+    desc: 'Calm & Stoic',
+    expression: 'shy',
+    eyeShape: 'sanpaku',
+    blinkRate: 4.8,
+  },
+  mischievous: {
+    label: 'Playful',
+    emoji: '😈',
+    desc: 'Chaotic & Fun',
+    expression: 'cat',
+    eyeShape: 'tsurime',
+    blinkRate: 2.0,
+  },
+};
+
+export const ELEMENT_TAGS = ['Spark', 'Ember', 'Dewdrop', 'Sprout', 'Starlight', 'Breeze'];
+export const HOBBY_TAGS = ['Badge Collector', 'Night Owl', 'Snack Enthusiast', 'Sketchbook Artist', 'Arcade Champ', 'Cloud Watcher'];
+export const QUIRK_TAGS = ['Always Lost', 'Over-Packer', 'Nap Master', 'Lucky Coin Flipper', 'Sweet Tooth'];
+
 export const PRESETS = [
+  {
+    id: 'trainerLeo',
+    label: 'Pocket Trainer Leo',
+    desc: 'Two-tone cap, trainer jacket, backpack w/ pins, capture sphere & Spark Mouse',
+    emoji: '⚡',
+    bg: 'linear-gradient(135deg, #ff5252, #ffd166)',
+    state: {
+      ...DEFAULT_STATE,
+      name: 'Leo',
+      skinColor: '#ffdcc4',
+      hairStyle: 'messySpikes',
+      bangsStyle: 'shortChoppy',
+      hairColor: '#1d1d26',
+      hairAccent: '#ff5252',
+      eyeShape: 'round',
+      irisStyle: 'gradient',
+      eyeColor: '#5c4033',
+      pupilStyle: 'oval',
+      catchlightStyle: 'doubleDot',
+      eyebrowStyle: 'thick',
+      blushStyle: 'cheekSparks',
+      faceSticker: 'noseBandage',
+      expression: 'happy',
+      eyewear: 'none',
+      topStyle: 'trainerJacket',
+      bottomStyle: 'jeans',
+      shoeStyle: 'running',
+      gloves: true,
+      outfitPrimary: '#2563eb',
+      outfitSecondary: '#ffffff',
+      outfitAccent: '#ffd166',
+      bottomColor: '#1f2937',
+      shoeColor: '#ff5252',
+      headwear: 'trainerCap',
+      headwearColor: '#ff5252',
+      backAccessory: 'backpackPins',
+      wingColor: '#2563eb',
+      handProp: 'captureSphere',
+      catTail: false,
+      petType: 'sparkMouse',
+      petColor: '#ffe066',
+      personality: 'genki',
+      elementTag: 'Spark',
+      hobbyTag: 'Badge Collector',
+      quirkTag: 'Lucky Coin Flipper',
+      pose: 'idle',
+      world: 'clouds',
+    },
+  },
   {
     id: 'sakura',
     label: 'Sakura Magical Girl',

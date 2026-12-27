@@ -435,6 +435,35 @@ function drawCheekDetails(ctx, state, cx, eyeY) {
       ctx.lineTo(sx + 18, sy + i * 12 + 4);
       ctx.stroke();
     }
+  } else if (blush === 'cheekDots') {
+    // Trainer-core circular cheek dots (electric-type energy!)
+    ctx.fillStyle = '#ff5252';
+    for (const dir of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(cx + dir * 136, eyeY + 84, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.beginPath();
+      ctx.arc(cx + dir * 136 - 6, eyeY + 78, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ff5252';
+    }
+  } else if (blush === 'cheekSparks') {
+    // Mini lightning-bolt cheek sparks
+    ctx.strokeStyle = '#ffb830';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const dir of [-1, 1]) {
+      const sx = cx + dir * 136;
+      const sy = eyeY + 84;
+      ctx.beginPath();
+      ctx.moveTo(sx - dir * 18, sy - 10);
+      ctx.lineTo(sx, sy + 2);
+      ctx.lineTo(sx - dir * 6, sy + 10);
+      ctx.lineTo(sx + dir * 16, sy + 18);
+      ctx.stroke();
+    }
   }
 }
 
@@ -443,6 +472,20 @@ function drawFaceSticker(ctx, state, cx, eyeY) {
   const sx = cx + 150;
   const sy = eyeY + 78;
   ctx.save();
+  if (state.faceSticker === 'noseBandage') {
+    ctx.translate(cx, eyeY + 68);
+    ctx.fillStyle = '#f5d0b5';
+    roundRect(ctx, -42, -13, 84, 26, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#c89b7b';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#fff4eb';
+    roundRect(ctx, -16, -9, 32, 18, 5);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
   ctx.translate(sx, sy);
   if (state.faceSticker === 'star') {
     drawStar(ctx, 0, 0, 5, 22, 10, '#ffd966', '#ff9f43');

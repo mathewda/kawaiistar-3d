@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import {
   DEFAULT_STATE,
   PRESETS,
+  PERSONALITIES,
+  ELEMENT_TAGS,
+  HOBBY_TAGS,
+  QUIRK_TAGS,
   SKIN_PALETTE,
   HAIR_PALETTE,
   EYE_PALETTE,
@@ -326,6 +330,8 @@ function renderPanel() {
         [
           { id: 'soft', label: 'Pink Blush', emoji: '🌷' },
           { id: 'nose', label: 'Nose Blush', emoji: '🌸' },
+          { id: 'cheekDots', label: 'Cheek Dots', emoji: '🔴' },
+          { id: 'cheekSparks', label: 'Cheek Sparks', emoji: '⚡' },
           { id: 'freckles', label: 'Freckles', emoji: '☀️' },
           { id: 'scratches', label: 'Scratches', emoji: '💢' },
           { id: 'none', label: 'None', emoji: '➖' },
@@ -339,9 +345,10 @@ function renderPanel() {
       createOptionGrid(
         [
           { id: 'none', label: 'No Sticker', emoji: '➖' },
+          { id: 'noseBandage', label: 'Nose Bandage', emoji: '🩹' },
+          { id: 'bandaid', label: 'Cheek Bandage', emoji: '💗' },
           { id: 'star', label: 'Gold Star', emoji: '⭐' },
-          { id: 'heart', label: 'Pink Heart', emoji: '💗' },
-          { id: 'bandaid', label: 'Bandage', emoji: '🩹' },
+          { id: 'heart', label: 'Pink Heart', emoji: '💖' },
           { id: 'beautyMark', label: 'Beauty Mark', emoji: '✨' },
         ],
         state.faceSticker,
@@ -372,6 +379,7 @@ function renderPanel() {
     sTop.appendChild(
       createOptionGrid(
         [
+          { id: 'trainerJacket', label: 'Trainer Jacket', emoji: '⚡' },
           { id: 'tshirt', label: 'T-Shirt', emoji: '👕' },
           { id: 'longsleeve', label: 'Long Sleeve', emoji: '🧥' },
           { id: 'raglan', label: 'Raglan Tee', emoji: '⚾' },
@@ -390,6 +398,7 @@ function renderPanel() {
       )
     );
     sTop.appendChild(createSwatches(OUTFIT_PALETTE, state.outfitPrimary, (c) => setField('outfitPrimary', c)));
+    sTop.appendChild(createToggle('🧤 Fingerless Trainer Gloves', !!state.gloves, (v) => setField('gloves', v)));
 
     const sBot = createSection('👖 Bottoms');
     sBot.appendChild(
@@ -437,6 +446,7 @@ function renderPanel() {
       createOptionGrid(
         [
           { id: 'none', label: 'None', emoji: '➖' },
+          { id: 'trainerCap', label: 'Trainer Cap', emoji: '⚡' },
           { id: 'capForward', label: 'Cap (Forward)', emoji: '🧢' },
           { id: 'capBackward', label: 'Cap (Backward)', emoji: '😎' },
           { id: 'beanie', label: 'Knit Beanie', emoji: '🧶' },
@@ -472,11 +482,14 @@ function renderPanel() {
       )
     );
 
-    const s2 = createSection('🪽 Wings');
+    const s2 = createSection('🎒 Bags & Wings');
     s2.appendChild(
       createOptionGrid(
         [
-          { id: 'none', label: 'No Wings', emoji: '➖' },
+          { id: 'none', label: 'None', emoji: '➖' },
+          { id: 'backpackPins', label: 'Backpack + Pins', emoji: '🎒' },
+          { id: 'backpack', label: 'Backpack', emoji: '🧳' },
+          { id: 'satchel', label: 'Field Satchel', emoji: '💼' },
           { id: 'angelWings', label: 'Angel Wings', emoji: '🕊️' },
           { id: 'fairyWings', label: 'Fairy Wings', emoji: '🦋' },
           { id: 'batWings', label: 'Bat Wings', emoji: '🦇' },
@@ -488,15 +501,99 @@ function renderPanel() {
     );
     s2.appendChild(createSwatches(OUTFIT_PALETTE, state.wingColor, (c) => setField('wingColor', c)));
 
-    const s3 = createSection('✨ Fun Extras');
-    s3.appendChild(createToggle('🐈 Cat Tail', state.catTail, (v) => setField('catTail', v)));
-    s3.appendChild(createToggle('🌟 Floating Star Pet', state.companionPet, (v) => setField('companionPet', v)));
-    if (state.companionPet) {
+    const sProp = createSection('🧭 Handheld Adventure Props');
+    sProp.appendChild(
+      createOptionGrid(
+        [
+          { id: 'none', label: 'None', emoji: '➖' },
+          { id: 'captureSphere', label: 'Capture Sphere', emoji: '🔴' },
+          { id: 'fieldDex', label: 'Field Dex', emoji: '📱' },
+          { id: 'badgeCase', label: 'Badge Case', emoji: '🏅' },
+        ],
+        state.handProp || 'none',
+        (v) => setField('handProp', v),
+        2
+      )
+    );
+
+    const s3 = createSection('🐾 Elemental Pocket-Pals');
+    s3.appendChild(
+      createOptionGrid(
+        [
+          { id: 'none', label: 'No Pet', emoji: '➖' },
+          { id: 'sparkMouse', label: 'Spark Mouse', emoji: '⚡' },
+          { id: 'emberFox', label: 'Ember Fox', emoji: '🦊' },
+          { id: 'dewAxolotl', label: 'Dew Axolotl', emoji: '💧' },
+          { id: 'sproutSeed', label: 'Sprout Seed', emoji: '🌱' },
+          { id: 'starMochi', label: 'Star Mochi', emoji: '⭐' },
+        ],
+        state.petType || 'none',
+        (v) => setField('petType', v),
+        2
+      )
+    );
+    if (state.petType && state.petType !== 'none') {
       s3.appendChild(createSwatches(OUTFIT_PALETTE, state.petColor, (c) => setField('petColor', c)));
     }
+    s3.appendChild(createToggle('🐈 Cat Tail', state.catTail, (v) => setField('catTail', v)));
 
-    panelBody.append(s1, sEye, s2, s3);
+    panelBody.append(s1, sEye, s2, sProp, s3);
   } else if (activeTab === 'world') {
+    const sPers = createSection('✨ Personality / Vibe');
+    sPers.appendChild(
+      createOptionGrid(
+        Object.entries(PERSONALITIES).map(([id, p]) => ({
+          id,
+          label: `${p.label} (${p.desc})`,
+          emoji: p.emoji,
+        })),
+        state.personality || 'genki',
+        (v) => {
+          const p = PERSONALITIES[v];
+          state.personality = v;
+          state.pose = 'idle';
+          if (p) {
+            state.expression = p.expression;
+            state.eyeShape = p.eyeShape;
+          }
+          updateCharacter();
+          renderPanel();
+          showToast(`Vibe set to ${p.label}! ${p.emoji}`);
+        },
+        2
+      )
+    );
+
+    const sCard = createSection('🪪 Trainer Card Bio Tags');
+    const cardPreview = document.createElement('div');
+    cardPreview.style.cssText = 'background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.6;';
+    const pInfo = PERSONALITIES[state.personality || 'genki'];
+    cardPreview.innerHTML = `
+      <div style="font-family:Fredoka,sans-serif;font-size:14px;margin-bottom:4px;">🪪 ${state.name || 'Trainer'} • ${pInfo.emoji} ${pInfo.label}</div>
+      <div>✨ <b>Element:</b> ${state.elementTag || 'Starlight'} &nbsp;|&nbsp; 🎯 <b>Hobby:</b> ${state.hobbyTag || 'Badge Collector'}</div>
+      <div>💫 <b>Quirk:</b> ${state.quirkTag || 'Sweet Tooth'}</div>
+    `;
+    sCard.appendChild(cardPreview);
+
+    const makeTagRow = (label, list, key) => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;';
+      for (const tag of list) {
+        const b = document.createElement('button');
+        b.className = `pill-btn ${state[key] === tag ? 'active' : ''}`;
+        b.textContent = tag;
+        b.onclick = () => setField(key, tag);
+        wrap.appendChild(b);
+      }
+      const lbl = document.createElement('small');
+      lbl.style.color = 'var(--text-muted)';
+      lbl.textContent = label;
+      sCard.append(lbl, wrap);
+    };
+    makeTagRow('Elemental Affinity:', ELEMENT_TAGS, 'elementTag');
+    makeTagRow('Hobby / Vibe:', HOBBY_TAGS, 'hobbyTag');
+    makeTagRow('Quirk:', QUIRK_TAGS, 'quirkTag');
+
     const s1 = createSection('🌍 Background World');
     s1.appendChild(
       createOptionGrid(
@@ -518,7 +615,7 @@ function renderPanel() {
       createToggle('✏️ Anime Ink Outlines', state.outlineEnabled, (v) => setField('outlineEnabled', v))
     );
 
-    panelBody.append(s1, s2);
+    panelBody.append(sPers, sCard, s1, s2);
   }
 }
 

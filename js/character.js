@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createToonGradientMap, createAnimeFaceTexture } from './textures.js';
 
-const HAT_TUCK_TYPES = new Set(['capForward', 'capBackward', 'beanie', 'bucketHat', 'witchHat']);
+const HAT_TUCK_TYPES = new Set(['trainerCap', 'capForward', 'capBackward', 'beanie', 'bucketHat', 'witchHat']);
 
 export class AnimeCharacter {
   constructor() {
@@ -230,10 +230,25 @@ export class AnimeCharacter {
         pivot.add(cuff);
       }
 
-      // Hand
+      // Hand + optional fingerless trainer gloves
       const hand = this.makePart(new THREE.SphereGeometry(0.068, 12, 12), skinMat);
       hand.position.y = -0.46;
       pivot.add(hand);
+
+      if (state.gloves) {
+        const glovePalm = this.makePart(new THREE.CylinderGeometry(0.068, 0.064, 0.08, 12), this.toonMat('#241c33'), 1.03);
+        glovePalm.position.y = -0.43;
+        pivot.add(glovePalm);
+        const gloveCuff = this.makePart(new THREE.TorusGeometry(0.066, 0.016, 8, 14), accentMat, 0);
+        gloveCuff.rotation.x = Math.PI / 2;
+        gloveCuff.position.y = -0.39;
+        pivot.add(gloveCuff);
+      }
+
+      // Handheld Adventure Prop in right hand (side === 1)
+      if (side === 1 && state.handProp && state.handProp !== 'none') {
+        this.buildHandProp(pivot, state.handProp, accentMat);
+      }
 
       pivot.rotation.z = side * 0.18;
       bodyGroup.add(pivot);
@@ -282,15 +297,22 @@ export class AnimeCharacter {
       this.buildEyewear(headPivot, state.eyewear);
     }
 
-    // --- BACK ACCESSORIES & PET ---
+    // --- BACK ACCESSORIES (WINGS / BACKPACK / SATCHEL) & POCKET-PAL ---
     if (state.backAccessory && state.backAccessory !== 'none') {
-      this.buildWings(bodyGroup, state);
+      if (state.backAccessory === 'backpack' || state.backAccessory === 'backpackPins') {
+        this.buildBackpack(bodyGroup, state, state.backAccessory === 'backpackPins');
+      } else if (state.backAccessory === 'satchel') {
+        this.buildSatchel(bodyGroup, state);
+      } else {
+        this.buildWings(bodyGroup, state);
+      }
     }
     if (state.catTail) {
       this.buildCatTail(bodyGroup, hairMat);
     }
-    if (state.companionPet) {
-      this.buildCompanionPet(state);
+    const petType = state.petType || (state.companionPet ? 'starMochi' : 'none');
+    if (petType && petType !== 'none') {
+      this.buildCompanionPet(state, petType);
     }
   }
 
@@ -389,6 +411,19 @@ export class AnimeCharacter {
       const pocket = this.makePart(new THREE.BoxGeometry(0.26, 0.14, 0.05), primaryMat, 1.03);
       pocket.position.set(0, -0.12, 0.21);
       torsoGroup.add(pocket);
+    } else if (top === 'trainerJacket') {
+      // High-contrast collar + chest stripes + sleeve badge feel
+      const collar = this.makePart(new THREE.CylinderGeometry(0.145, 0.16, 0.09, 16), secondaryMat);
+      collar.position.y = 0.28;
+      torsoGroup.add(collar);
+
+      const zipLine = this.makePart(new THREE.BoxGeometry(0.03, 0.50, 0.04), secondaryMat, 0);
+      zipLine.position.set(0, 0.01, 0.205);
+      torsoGroup.add(zipLine);
+
+      const stripe = this.makePart(new THREE.BoxGeometry(0.36, 0.065, 0.035), accentMat, 0);
+      stripe.position.set(0, 0.12, 0.195);
+      torsoGroup.add(stripe);
     } else if (top === 'varsity') {
       // Snap-button front stripe + striped collar
       const placket = this.makePart(new THREE.BoxGeometry(0.045, 0.50, 0.04), secondaryMat, 0);
@@ -735,24 +770,37 @@ export class AnimeCharacter {
     const goldMat = this.toonMat('#ffd966');
     const darkMat = this.toonMat('#241c33');
 
-    if (state.headwear === 'capForward' || state.headwear === 'capBackward') {
+    if (state.headwear === 'trainerCap' || state.headwear === 'capForward' || state.headwear === 'capBackward') {
       const capGroup = new THREE.Group();
       capGroup.position.set(0, 0.50, 0);
       if (state.headwear === 'capBackward') {
         capGroup.rotation.y = Math.PI;
       }
 
-      // Structured dome
       const dome = this.makePart(new THREE.SphereGeometry(0.465, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.48), hwMat);
       dome.position.y = -0.14;
       capGroup.add(dome);
 
-      // Top button
+      if (state.headwear === 'trainerCap') {
+        // Two-tone white front panel + minimalist geometric emblem
+        const whitePanel = this.makePart(
+          new THREE.SphereGeometry(0.472, 16, 12, Math.PI * 0.22, Math.PI * 0.56, 0, Math.PI * 0.42),
+          this.toonMat('#ffffff'),
+          0
+        );
+        whitePanel.position.y = -0.14;
+        capGroup.add(whitePanel);
+
+        const emblem = this.makePart(new THREE.ConeGeometry(0.08, 0.10, 3), hwMat, 0);
+        emblem.position.set(0, 0.16, 0.435);
+        emblem.rotation.x = 0.25;
+        capGroup.add(emblem);
+      }
+
       const btn = this.makePart(new THREE.SphereGeometry(0.04, 10, 10), goldMat, 0);
       btn.position.y = 0.32;
       capGroup.add(btn);
 
-      // Curved brim
       const brim = this.makePart(new THREE.CylinderGeometry(0.32, 0.34, 0.035, 20, 1, false, -Math.PI * 0.45, Math.PI * 0.9), hwMat);
       brim.scale.set(1.15, 1, 1.45);
       brim.position.set(0, 0.05, 0.28);
@@ -996,30 +1044,170 @@ export class AnimeCharacter {
     this.pivots.tail = tailPivot;
   }
 
-  buildCompanionPet(state) {
+  buildHandProp(armPivot, propType, accentMat) {
+    const g = new THREE.Group();
+    g.position.set(0.02, -0.52, 0.08);
+
+    if (propType === 'captureSphere') {
+      // Two-tone spherical gadget: colored top, white bottom, dark band + glowing center button
+      const topHalf = this.makePart(new THREE.SphereGeometry(0.10, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), this.toonMat('#ff4d5a'), 1.04);
+      const botHalf = this.makePart(new THREE.SphereGeometry(0.10, 18, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), this.toonMat('#ffffff'), 1.04);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.101, 0.012, 8, 24), new THREE.MeshBasicMaterial({ color: 0x221b30 }));
+      band.rotation.x = Math.PI / 2;
+      const btn = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), new THREE.MeshBasicMaterial({ color: 0x80f5ff }));
+      btn.position.set(0, 0, 0.095);
+      g.add(topHalf, botHalf, band, btn);
+    } else if (propType === 'fieldDex') {
+      const body = this.makePart(new THREE.BoxGeometry(0.14, 0.19, 0.035), this.toonMat('#ff4d5a'));
+      const screen = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.09, 0.04), new THREE.MeshBasicMaterial({ color: 0x7df9ff }));
+      screen.position.y = 0.02;
+      const ant = this.makePart(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 8), this.toonMat('#241c33'), 0);
+      ant.position.set(0.05, 0.12, 0);
+      g.add(body, screen, ant);
+    } else if (propType === 'badgeCase') {
+      const caseBox = this.makePart(new THREE.BoxGeometry(0.18, 0.14, 0.035), this.toonMat('#2b2540'));
+      const pinColors = [0xff5252, 0x4dc3ff, 0x52e0a8, 0xffd166];
+      pinColors.forEach((col, i) => {
+        const pin = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), new THREE.MeshBasicMaterial({ color: col }));
+        pin.position.set(-0.045 + (i % 2) * 0.09, i < 2 ? 0.03 : -0.03, 0.022);
+        caseBox.add(pin);
+      });
+      g.add(caseBox);
+    }
+
+    armPivot.add(g);
+  }
+
+  buildBackpack(bodyGroup, state, withPins) {
+    const packGroup = new THREE.Group();
+    packGroup.position.set(0, 1.05, -0.28);
+    const bagMat = this.toonMat(state.wingColor || state.outfitPrimary);
+    const trimMat = this.toonMat(state.outfitAccent || '#ffd166');
+
+    const mainBag = this.makePart(new THREE.BoxGeometry(0.36, 0.42, 0.18), bagMat);
+    packGroup.add(mainBag);
+
+    const pocket = this.makePart(new THREE.BoxGeometry(0.28, 0.18, 0.08), trimMat);
+    pocket.position.set(0, -0.08, -0.10);
+    packGroup.add(pocket);
+
+    if (withPins) {
+      // Row of colorful metallic geometric badge pins!
+      const pinColors = [0xff5252, 0x4dc3ff, 0x52e0a8, 0xffd166, 0xc77dff];
+      pinColors.forEach((col, i) => {
+        const pin = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.026, 0),
+          new THREE.MeshBasicMaterial({ color: col })
+        );
+        pin.position.set(-0.10 + i * 0.05, 0.11, -0.105);
+        packGroup.add(pin);
+      });
+    }
+
+    bodyGroup.add(packGroup);
+  }
+
+  buildSatchel(bodyGroup, state) {
+    const satchel = new THREE.Group();
+    const bagMat = this.toonMat(state.wingColor || '#8c6bff');
+    const strap = this.makePart(new THREE.TorusGeometry(0.29, 0.022, 8, 24), this.toonMat('#2b2540'), 0);
+    strap.position.set(0, 1.02, 0);
+    strap.rotation.z = 0.72;
+    strap.rotation.y = 0.25;
+    satchel.add(strap);
+
+    const pouch = this.makePart(new THREE.BoxGeometry(0.18, 0.20, 0.10), bagMat);
+    pouch.position.set(-0.24, 0.78, 0.08);
+    const clasp = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+    clasp.position.set(0, 0.01, 0.055);
+    pouch.add(clasp);
+    satchel.add(pouch);
+
+    bodyGroup.add(satchel);
+  }
+
+  buildCompanionPet(state, petType = 'starMochi') {
     const petGroup = new THREE.Group();
-    const petMat = this.toonMat(state.petColor);
+    const petMat = this.toonMat(state.petColor || '#ffe066');
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x221533 });
+    const whiteMat = this.toonMat('#ffffff');
+
     const body = this.makePart(new THREE.SphereGeometry(0.16, 18, 16), petMat);
     body.scale.set(1.08, 0.92, 0.95);
     petGroup.add(body);
 
-    for (const side of [-1, 1]) {
-      const ear = this.makePart(new THREE.ConeGeometry(0.055, 0.12, 8), petMat);
-      ear.position.set(side * 0.10, 0.14, 0);
-      ear.rotation.z = -side * 0.3;
-      petGroup.add(ear);
-    }
-
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x221533 });
+    // Eyes
     for (const side of [-1, 1]) {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), eyeMat);
       eye.position.set(side * 0.055, 0.02, 0.145);
       petGroup.add(eye);
     }
 
-    const star = this.makePart(new THREE.OctahedronGeometry(0.045, 0), new THREE.MeshBasicMaterial({ color: 0xfff3a1 }), 0);
-    star.position.set(0, 0.24, 0);
-    petGroup.add(star);
+    if (petType === 'sparkMouse') {
+      // Long lop ears + red cheek dots + zigzag tail
+      for (const side of [-1, 1]) {
+        const ear = this.makePart(new THREE.CapsuleGeometry(0.038, 0.15, 6, 10), petMat);
+        ear.position.set(side * 0.11, 0.18, 0);
+        ear.rotation.z = -side * 0.35;
+        petGroup.add(ear);
+
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff5252 }));
+        cheek.position.set(side * 0.11, -0.02, 0.12);
+        petGroup.add(cheek);
+      }
+      const tail = this.makePart(new THREE.BoxGeometry(0.03, 0.16, 0.04), this.toonMat('#ffb830'), 0);
+      tail.position.set(0, 0.04, -0.18);
+      tail.rotation.x = -0.5;
+      petGroup.add(tail);
+    } else if (petType === 'emberFox') {
+      // Pointy fox ears + cream neck ruff + flame tail tuft
+      for (const side of [-1, 1]) {
+        const ear = this.makePart(new THREE.ConeGeometry(0.055, 0.14, 6), petMat);
+        ear.position.set(side * 0.10, 0.16, 0);
+        ear.rotation.z = -side * 0.25;
+        petGroup.add(ear);
+      }
+      const ruff = this.makePart(new THREE.TorusGeometry(0.13, 0.04, 8, 16), this.toonMat('#fff4d6'), 0);
+      ruff.rotation.x = Math.PI / 2;
+      ruff.position.y = -0.06;
+      petGroup.add(ruff);
+
+      const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), new THREE.MeshBasicMaterial({ color: 0xff6b35 }));
+      flame.position.set(0, 0.06, -0.20);
+      petGroup.add(flame);
+    } else if (petType === 'dewAxolotl') {
+      // Glossy water axolotl with frilly pink ear gills
+      const gillMat = this.toonMat('#ff85b3');
+      for (const side of [-1, 1]) {
+        for (let g = -1; g <= 1; g++) {
+          const gill = this.makePart(new THREE.CapsuleGeometry(0.018, 0.07, 6, 8), gillMat, 0);
+          gill.position.set(side * 0.18, g * 0.04, 0.02);
+          gill.rotation.z = side * (Math.PI / 2 + g * 0.35);
+          petGroup.add(gill);
+        }
+      }
+    } else if (petType === 'sproutSeed') {
+      // Two cheerful green leaves sprouting from the top
+      const leafMat = this.toonMat('#52e0a8');
+      for (const side of [-1, 1]) {
+        const leaf = this.makePart(new THREE.SphereGeometry(0.065, 10, 10), leafMat);
+        leaf.scale.set(1.4, 0.45, 0.8);
+        leaf.position.set(side * 0.07, 0.18, 0);
+        leaf.rotation.z = side * 0.45;
+        petGroup.add(leaf);
+      }
+    } else {
+      // Classic Star Mochi
+      for (const side of [-1, 1]) {
+        const ear = this.makePart(new THREE.ConeGeometry(0.055, 0.12, 8), petMat);
+        ear.position.set(side * 0.10, 0.14, 0);
+        ear.rotation.z = -side * 0.3;
+        petGroup.add(ear);
+      }
+      const star = this.makePart(new THREE.OctahedronGeometry(0.045, 0), new THREE.MeshBasicMaterial({ color: 0xfff3a1 }), 0);
+      star.position.set(0, 0.24, 0);
+      petGroup.add(star);
+    }
 
     petGroup.position.set(0.75, 1.55, 0.25);
     this.root.add(petGroup);
@@ -1068,6 +1256,7 @@ export class AnimeCharacter {
 
     const p = this.pivots;
     const pose = this.state.pose;
+    const pers = this.state.personality || 'genki';
 
     p.body.position.set(0, 0, 0);
     p.body.rotation.set(0, 0, 0);
@@ -1078,10 +1267,44 @@ export class AnimeCharacter {
     p.rightLeg.rotation.set(0, 0, 0);
 
     if (pose === 'idle') {
-      p.body.position.y = Math.sin(time * 2.4) * 0.025;
-      p.head.rotation.z = Math.sin(time * 1.4) * 0.04;
-      p.leftArm.rotation.z = -0.22 - Math.sin(time * 2.4) * 0.04;
-      p.rightArm.rotation.z = 0.22 + Math.sin(time * 2.4) * 0.04;
+      if (pers === 'genki') {
+        p.body.position.y = Math.abs(Math.sin(time * 3.4)) * 0.035;
+        p.head.rotation.z = Math.sin(time * 2.0) * 0.05;
+        p.leftArm.rotation.z = -0.55;
+        p.rightArm.rotation.z = 1.65 + Math.sin(time * 3.4) * 0.12;
+      } else if (pers === 'chill') {
+        p.body.position.y = Math.sin(time * 1.6) * 0.015;
+        p.head.rotation.z = -0.06;
+        p.head.rotation.x = 0.04;
+        p.leftArm.rotation.z = -0.14;
+        p.rightArm.rotation.z = 0.14;
+      } else if (pers === 'shy') {
+        p.body.position.y = Math.sin(time * 2.0) * 0.015;
+        p.head.rotation.z = 0.09;
+        p.leftArm.rotation.z = 0.18;
+        p.rightArm.rotation.z = -0.18;
+        p.leftLeg.rotation.y = -0.2;
+        p.rightLeg.rotation.y = 0.2;
+      } else if (pers === 'tsundere') {
+        p.body.position.y = Math.sin(time * 2.2) * 0.02;
+        p.body.rotation.y = 0.22;
+        p.head.rotation.y = -0.22;
+        p.head.rotation.x = -0.08;
+        p.leftArm.rotation.z = 0.45;
+        p.rightArm.rotation.z = -0.45;
+      } else if (pers === 'mysterious') {
+        p.body.position.y = Math.sin(time * 1.4) * 0.015;
+        p.rightArm.rotation.z = 1.15;
+        p.rightArm.rotation.x = -0.6;
+        p.leftArm.rotation.z = -0.15;
+      } else if (pers === 'mischievous') {
+        p.body.position.y = Math.sin(time * 3.2) * 0.03;
+        p.body.rotation.x = 0.08;
+        p.head.rotation.z = -0.12;
+        p.rightArm.rotation.z = 1.95;
+        p.leftArm.rotation.z = -0.45;
+        p.rightLeg.rotation.x = -0.25;
+      }
     } else if (pose === 'wave') {
       p.body.position.y = Math.sin(time * 3.0) * 0.025;
       p.head.rotation.z = 0.08;
@@ -1126,10 +1349,29 @@ export class AnimeCharacter {
       p.tail.rotation.y = Math.sin(time * 3.8) * 0.35;
     }
     if (p.pet) {
-      p.pet.position.x = Math.cos(time * 1.1) * 0.78;
-      p.pet.position.z = Math.sin(time * 1.1) * 0.45 + 0.15;
-      p.pet.position.y = 1.55 + Math.sin(time * 3.2) * 0.10;
-      p.pet.rotation.y = Math.sin(time * 1.5) * 0.35;
+      if (pers === 'genki') {
+        // Hops excitedly at feet
+        p.pet.position.set(0.68, 0.22 + Math.abs(Math.sin(time * 5.2)) * 0.24, 0.22);
+        p.pet.rotation.y = Math.sin(time * 3.0) * 0.35;
+      } else if (pers === 'chill') {
+        // Dozes calmly beside shoes
+        p.pet.position.set(0.66, 0.16 + Math.sin(time * 1.4) * 0.015, 0.18);
+        p.pet.rotation.z = Math.sin(time * 1.4) * 0.08;
+      } else if (pers === 'shy') {
+        // Peeks out from behind leg
+        p.pet.position.set(-0.46 + Math.sin(time * 1.5) * 0.06, 0.20, -0.18);
+        p.pet.rotation.y = 0.35;
+      } else if (pers === 'mischievous') {
+        // Bounces in playful circles
+        p.pet.position.set(Math.cos(time * 2.4) * 0.72, 0.32 + Math.abs(Math.sin(time * 6.0)) * 0.22, Math.sin(time * 2.4) * 0.55);
+        p.pet.rotation.y = -time * 2.4;
+      } else {
+        // Orbits gently around shoulder (mysterious / tsundere)
+        p.pet.position.x = Math.cos(time * 1.1) * 0.78;
+        p.pet.position.z = Math.sin(time * 1.1) * 0.45 + 0.15;
+        p.pet.position.y = 1.55 + Math.sin(time * 3.2) * 0.10;
+        p.pet.rotation.y = Math.sin(time * 1.5) * 0.35;
+      }
     }
   }
 }
