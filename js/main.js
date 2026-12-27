@@ -51,7 +51,6 @@ function setField(key, value, rebuildWorld = false) {
   renderPanel();
 }
 
-// --- Floating Dock (Poses & Expressions) ---
 const POSES = [
   { id: 'idle', label: '✨ Idle' },
   { id: 'wave', label: '👋 Wave' },
@@ -93,7 +92,6 @@ function renderFloatingDock() {
   }
 }
 
-// --- UI Helper Builders ---
 function createSection(title) {
   const sec = document.createElement('div');
   sec.className = 'section-block';
@@ -120,9 +118,10 @@ function createOptionGrid(options, currentVal, onSelect, cols = 2) {
 function createSwatches(palette, currentColor, onSelect) {
   const row = document.createElement('div');
   row.className = 'swatch-row';
+  const safeColor = currentColor || '#ffffff';
   for (const hex of palette) {
     const sw = document.createElement('button');
-    sw.className = `swatch ${currentColor.toLowerCase() === hex.toLowerCase() ? 'active' : ''}`;
+    sw.className = `swatch ${safeColor.toLowerCase() === hex.toLowerCase() ? 'active' : ''}`;
     sw.style.backgroundColor = hex;
     sw.title = hex;
     sw.onclick = () => onSelect(hex);
@@ -133,7 +132,7 @@ function createSwatches(palette, currentColor, onSelect) {
   customWrap.title = 'Pick custom color';
   const input = document.createElement('input');
   input.type = 'color';
-  input.value = currentColor;
+  input.value = safeColor;
   input.oninput = (e) => onSelect(e.target.value);
   customWrap.appendChild(input);
   row.appendChild(customWrap);
@@ -152,7 +151,6 @@ function createToggle(label, checked, onChange) {
   return row;
 }
 
-// --- Render Active Tab ---
 function renderPanel() {
   panelBody.innerHTML = '';
 
@@ -169,7 +167,7 @@ function renderPanel() {
         </div>
       `;
       card.onclick = () => {
-        state = { ...p.state };
+        state = { ...DEFAULT_STATE, ...p.state };
         updateCharacter(true);
         renderPanel();
         showToast(`Loaded ${p.label}! ✨`);
@@ -178,16 +176,20 @@ function renderPanel() {
     }
     panelBody.appendChild(sec);
   } else if (activeTab === 'hair') {
-    const s1 = createSection('💇‍♀️ Hairstyle');
+    const s1 = createSection('💇 Base / Back Hair');
     s1.appendChild(
       createOptionGrid(
         [
+          { id: 'shortCrop', label: 'Short Crop', emoji: '✂️' },
+          { id: 'messySpikes', label: 'Messy Spikes', emoji: '⚡' },
+          { id: 'undercut', label: 'Undercut', emoji: '😎' },
+          { id: 'wolfCut', label: 'Wolf Cut', emoji: '🐺' },
+          { id: 'halfUp', label: 'Half-Up Bun', emoji: '🍡' },
           { id: 'twintails', label: 'Twin Tails', emoji: '🎀' },
           { id: 'long', label: 'Long Silky', emoji: '✨' },
           { id: 'bob', label: 'Cute Bob', emoji: '🌸' },
-          { id: 'buns', label: 'Space Buns', emoji: '🍡' },
-          { id: 'ponytail', label: 'Ponytail', emoji: '⚡' },
-          { id: 'spiky', label: 'Spiky Short', emoji: '🌟' },
+          { id: 'buns', label: 'Space Buns', emoji: '🪐' },
+          { id: 'ponytail', label: 'Ponytail', emoji: '💫' },
         ],
         state.hairStyle,
         (v) => setField('hairStyle', v),
@@ -195,17 +197,21 @@ function renderPanel() {
       )
     );
 
-    const s2 = createSection('✂️ Bangs Style');
+    const s2 = createSection('✂️ Front Bangs');
     s2.appendChild(
       createOptionGrid(
         [
-          { id: 'swept', label: 'Swept', emoji: '🌊' },
+          { id: 'none', label: 'None', emoji: '⬆️' },
+          { id: 'shortChoppy', label: 'Short Choppy', emoji: '⚡' },
+          { id: 'longSkim', label: 'Long Skim', emoji: '🌊' },
+          { id: 'curtains', label: 'Curtains', emoji: '🪟' },
+          { id: 'swept', label: 'Swept', emoji: '💨' },
           { id: 'blunt', label: 'Blunt', emoji: '📏' },
           { id: 'hime', label: 'Hime Cut', emoji: '👑' },
         ],
         state.bangsStyle,
         (v) => setField('bangsStyle', v),
-        3
+        2
       )
     );
 
@@ -217,59 +223,136 @@ function renderPanel() {
 
     panelBody.append(s1, s2, s3, s4);
   } else if (activeTab === 'face') {
-    const s1 = createSection('👁️ Eye Style');
-    s1.appendChild(
+    const sShape = createSection('👁️ 1. Eye Shape');
+    sShape.appendChild(
       createOptionGrid(
         [
-          { id: 'sparkle', label: 'Sparkle Idol', emoji: '✨' },
-          { id: 'cat', label: 'Cat Eyes', emoji: '🐱' },
-          { id: 'star', label: 'Star Pupil', emoji: '⭐' },
-          { id: 'heart', label: 'Heart Pupil', emoji: '💖' },
+          { id: 'round', label: 'Big & Round', emoji: '🌟' },
+          { id: 'tareme', label: 'Tareme (Gentle)', emoji: '🥺' },
+          { id: 'tsurime', label: 'Tsurime (Sharp)', emoji: '😎' },
+          { id: 'jitome', label: 'Jitome (Sleepy)', emoji: '😒' },
+          { id: 'sanpaku', label: 'Sanpaku (Small)', emoji: '👁️' },
         ],
-        state.eyeStyle,
-        (v) => setField('eyeStyle', v),
+        state.eyeShape,
+        (v) => setField('eyeShape', v),
         2
       )
     );
 
-    const s2 = createSection('💎 Eye Color');
-    s2.appendChild(createSwatches(EYE_PALETTE, state.eyeColor, (c) => setField('eyeColor', c)));
+    const sIris = createSection('💎 2. Iris Style & Colors');
+    sIris.appendChild(
+      createOptionGrid(
+        [
+          { id: 'gradient', label: 'Classic Gradient', emoji: '🌈' },
+          { id: 'jewel', label: 'Jewel Faceted', emoji: '💎' },
+          { id: 'watercolor', label: 'Soft Pastel', emoji: '🎨' },
+          { id: 'concentric', label: 'Hypnotic Rings', emoji: '🌀' },
+          { id: 'ombre', label: 'Dual-Tone Ombré', emoji: '🌅' },
+        ],
+        state.irisStyle,
+        (v) => setField('irisStyle', v),
+        2
+      )
+    );
+    sIris.appendChild(createSwatches(EYE_PALETTE, state.eyeColor, (c) => setField('eyeColor', c)));
 
-    const s3 = createSection('🩷 Skin Tone');
-    s3.appendChild(createSwatches(SKIN_PALETTE, state.skinColor, (c) => setField('skinColor', c)));
+    if (state.irisStyle === 'ombre') {
+      const sub = document.createElement('small');
+      sub.style.color = 'var(--text-muted)';
+      sub.textContent = 'Ombré Bottom Color:';
+      sIris.appendChild(sub);
+      sIris.appendChild(createSwatches(EYE_PALETTE, state.eyeColorSecondary, (c) => setField('eyeColorSecondary', c)));
+    }
 
-    const s4 = createSection('🌸 Blush & Cheek Stickers');
-    s4.appendChild(
+    sIris.appendChild(createToggle('🌈 Heterochromia (Two Eye Colors)', state.heterochromia, (v) => setField('heterochromia', v)));
+    if (state.heterochromia) {
+      const subR = document.createElement('small');
+      subR.style.color = 'var(--text-muted)';
+      subR.textContent = 'Right Eye Color:';
+      sIris.appendChild(subR);
+      sIris.appendChild(createSwatches(EYE_PALETTE, state.eyeColorRight, (c) => setField('eyeColorRight', c)));
+    }
+
+    const sPupil = createSection('✨ 3. Pupil & Eye Shine');
+    sPupil.appendChild(
+      createOptionGrid(
+        [
+          { id: 'oval', label: 'Standard', emoji: '⚫' },
+          { id: 'cat', label: 'Cat Slit', emoji: '🐱' },
+          { id: 'star', label: 'Star', emoji: '⭐' },
+          { id: 'heart', label: 'Heart', emoji: '💖' },
+          { id: 'diamond', label: 'Diamond', emoji: '🔷' },
+          { id: 'ring', label: 'Hollow Ring', emoji: '⭕' },
+          { id: 'none', label: 'Blank', emoji: '⚪' },
+        ],
+        state.pupilStyle,
+        (v) => setField('pupilStyle', v),
+        3
+      )
+    );
+    sPupil.appendChild(
+      createOptionGrid(
+        [
+          { id: 'doubleDot', label: 'Double Dot', emoji: '✨' },
+          { id: 'sparkle', label: '4-Pt Star', emoji: '✴️' },
+          { id: 'crescent', label: 'Crescent', emoji: '🌙' },
+          { id: 'off', label: 'Off (Dull)', emoji: '😶' },
+        ],
+        state.catchlightStyle,
+        (v) => setField('catchlightStyle', v),
+        2
+      )
+    );
+
+    const sBrows = createSection('🤨 Eyebrows & Skin');
+    sBrows.appendChild(
+      createOptionGrid(
+        [
+          { id: 'soft', label: 'Soft', emoji: '😊' },
+          { id: 'thick', label: 'Thick', emoji: '➖' },
+          { id: 'sharp', label: 'Sharp', emoji: '😠' },
+          { id: 'notched', label: 'Notched', emoji: '⚡' },
+        ],
+        state.eyebrowStyle,
+        (v) => setField('eyebrowStyle', v),
+        2
+      )
+    );
+    sBrows.appendChild(createSwatches(SKIN_PALETTE, state.skinColor, (c) => setField('skinColor', c)));
+
+    const sExtras = createSection('🌸 Blush, Stickers & Size');
+    sExtras.appendChild(
       createOptionGrid(
         [
           { id: 'soft', label: 'Pink Blush', emoji: '🌷' },
+          { id: 'nose', label: 'Nose Blush', emoji: '🌸' },
           { id: 'freckles', label: 'Freckles', emoji: '☀️' },
-          { id: 'none', label: 'None', emoji: '✨' },
+          { id: 'scratches', label: 'Scratches', emoji: '💢' },
+          { id: 'none', label: 'None', emoji: '➖' },
         ],
         state.blushStyle,
         (v) => setField('blushStyle', v),
         3
       )
     );
-    s4.appendChild(
+    sExtras.appendChild(
       createOptionGrid(
         [
           { id: 'none', label: 'No Sticker', emoji: '➖' },
           { id: 'star', label: 'Gold Star', emoji: '⭐' },
           { id: 'heart', label: 'Pink Heart', emoji: '💗' },
-          { id: 'bandaid', label: 'Cute Bandage', emoji: '🩹' },
+          { id: 'bandaid', label: 'Bandage', emoji: '🩹' },
+          { id: 'beautyMark', label: 'Beauty Mark', emoji: '✨' },
         ],
         state.faceSticker,
         (v) => setField('faceSticker', v),
-        2
+        3
       )
     );
 
-    // Chibi Head Size Slider
-    const s5 = createSection('📏 Chibi Head Size');
     const sliderRow = document.createElement('div');
     sliderRow.className = 'slider-row';
-    sliderRow.innerHTML = `<div class="slider-header"><span>Anime</span><span>${Math.round(state.headScale * 100)}%</span><span>Super Chibi</span></div>`;
+    sliderRow.innerHTML = `<div class="slider-header"><span>Anime</span><span>Head ${Math.round(state.headScale * 100)}%</span><span>Chibi</span></div>`;
     const range = document.createElement('input');
     range.type = 'range';
     range.min = '0.85';
@@ -281,45 +364,85 @@ function renderPanel() {
       updateCharacter();
     };
     sliderRow.appendChild(range);
-    s5.appendChild(sliderRow);
+    sExtras.appendChild(sliderRow);
 
-    panelBody.append(s1, s2, s3, s4, s5);
+    panelBody.append(sShape, sIris, sPupil, sBrows, sExtras);
   } else if (activeTab === 'outfit') {
-    const s1 = createSection('👗 Outfit Style');
-    s1.appendChild(
+    const sTop = createSection('👕 Tops');
+    sTop.appendChild(
       createOptionGrid(
         [
-          { id: 'magical', label: 'Magical Girl', emoji: '🪄' },
-          { id: 'sailor', label: 'Sailor Uniform', emoji: '⚓' },
-          { id: 'hoodie', label: 'Cozy Hoodie', emoji: '🧸' },
-          { id: 'cyber', label: 'Cyber Idol', emoji: '🎧' },
-          { id: 'witch', label: 'Star Witch', emoji: '🔮' },
+          { id: 'tshirt', label: 'T-Shirt', emoji: '👕' },
+          { id: 'longsleeve', label: 'Long Sleeve', emoji: '🧥' },
+          { id: 'raglan', label: 'Raglan Tee', emoji: '⚾' },
+          { id: 'layered', label: 'Layered Tee', emoji: '🎨' },
+          { id: 'flannel', label: 'Open Flannel', emoji: '🪵' },
+          { id: 'hoodie', label: 'Hoodie', emoji: '🧸' },
+          { id: 'varsity', label: 'Varsity Jacket', emoji: '🏆' },
+          { id: 'magical', label: 'Magical Top', emoji: '🪄' },
+          { id: 'sailor', label: 'Sailor Top', emoji: '⚓' },
+          { id: 'cyber', label: 'Cyber Top', emoji: '🎧' },
+          { id: 'witch', label: 'Witch Cape', emoji: '🔮' },
         ],
-        state.outfitStyle,
-        (v) => setField('outfitStyle', v),
+        state.topStyle,
+        (v) => setField('topStyle', v),
         2
       )
     );
+    sTop.appendChild(createSwatches(OUTFIT_PALETTE, state.outfitPrimary, (c) => setField('outfitPrimary', c)));
 
-    const s2 = createSection('🎨 Main Outfit Color');
-    s2.appendChild(createSwatches(OUTFIT_PALETTE, state.outfitPrimary, (c) => setField('outfitPrimary', c)));
+    const sBot = createSection('👖 Bottoms');
+    sBot.appendChild(
+      createOptionGrid(
+        [
+          { id: 'jeans', label: 'Jeans', emoji: '👖' },
+          { id: 'shorts', label: 'Shorts', emoji: '🩳' },
+          { id: 'cargoShorts', label: 'Cargo Shorts', emoji: '🎒' },
+          { id: 'joggers', label: 'Joggers', emoji: '🏃' },
+          { id: 'cargoPants', label: 'Cargo Pants', emoji: '🥾' },
+          { id: 'pleatedSkirt', label: 'Pleated Skirt', emoji: '👗' },
+          { id: 'frillSkirt', label: 'Frill Skirt', emoji: '🎀' },
+        ],
+        state.bottomStyle,
+        (v) => setField('bottomStyle', v),
+        2
+      )
+    );
+    sBot.appendChild(createSwatches(OUTFIT_PALETTE, state.bottomColor, (c) => setField('bottomColor', c)));
 
-    const s3 = createSection('🤍 Trim & Socks Color');
-    s3.appendChild(createSwatches(OUTFIT_PALETTE, state.outfitSecondary, (c) => setField('outfitSecondary', c)));
+    const sShoes = createSection('👟 Footwear');
+    sShoes.appendChild(
+      createOptionGrid(
+        [
+          { id: 'lowSneakers', label: 'Low Sneakers', emoji: '👟' },
+          { id: 'highTops', label: 'High-Tops', emoji: '🏀' },
+          { id: 'running', label: 'Running Shoes', emoji: '⚡' },
+          { id: 'maryJane', label: 'Mary-Janes', emoji: '👠' },
+        ],
+        state.shoeStyle,
+        (v) => setField('shoeStyle', v),
+        2
+      )
+    );
+    sShoes.appendChild(createSwatches(OUTFIT_PALETTE, state.shoeColor, (c) => setField('shoeColor', c)));
 
-    const s4 = createSection('⭐ Ribbon & Accent Color');
-    s4.appendChild(createSwatches(OUTFIT_PALETTE, state.outfitAccent, (c) => setField('outfitAccent', c)));
+    const sTrim = createSection('🤍 Trim & Accent Colors');
+    sTrim.appendChild(createSwatches(OUTFIT_PALETTE, state.outfitSecondary, (c) => setField('outfitSecondary', c)));
+    sTrim.appendChild(createSwatches(OUTFIT_PALETTE, state.outfitAccent, (c) => setField('outfitAccent', c)));
 
-    const s5 = createSection('👟 Shoe Color');
-    s5.appendChild(createSwatches(OUTFIT_PALETTE, state.shoeColor, (c) => setField('shoeColor', c)));
-
-    panelBody.append(s1, s2, s3, s4, s5);
+    panelBody.append(sTop, sBot, sShoes, sTrim);
   } else if (activeTab === 'accessories') {
-    const s1 = createSection('👑 Headwear');
+    const s1 = createSection('🧢 Hats & Headwear');
     s1.appendChild(
       createOptionGrid(
         [
           { id: 'none', label: 'None', emoji: '➖' },
+          { id: 'capForward', label: 'Cap (Forward)', emoji: '🧢' },
+          { id: 'capBackward', label: 'Cap (Backward)', emoji: '😎' },
+          { id: 'beanie', label: 'Knit Beanie', emoji: '🧶' },
+          { id: 'bucketHat', label: 'Bucket Hat', emoji: '👒' },
+          { id: 'headphonesHead', label: 'Headphones', emoji: '🎧' },
+          { id: 'headphonesNeck', label: 'Neck Phones', emoji: '🎵' },
           { id: 'bow', label: 'Big Bow', emoji: '🎀' },
           { id: 'catEars', label: 'Cat Ears', emoji: '🐱' },
           { id: 'bunnyEars', label: 'Bunny Ears', emoji: '🐰' },
@@ -333,6 +456,21 @@ function renderPanel() {
       )
     );
     s1.appendChild(createSwatches(OUTFIT_PALETTE, state.headwearColor, (c) => setField('headwearColor', c)));
+
+    const sEye = createSection('👓 Eyewear');
+    sEye.appendChild(
+      createOptionGrid(
+        [
+          { id: 'none', label: 'None', emoji: '➖' },
+          { id: 'round', label: 'Round Wire', emoji: '👓' },
+          { id: 'square', label: 'Square Thick', emoji: '🤓' },
+          { id: 'sunglasses', label: 'Sunglasses', emoji: '🕶️' },
+        ],
+        state.eyewear,
+        (v) => setField('eyewear', v),
+        2
+      )
+    );
 
     const s2 = createSection('🪽 Wings');
     s2.appendChild(
@@ -351,14 +489,13 @@ function renderPanel() {
     s2.appendChild(createSwatches(OUTFIT_PALETTE, state.wingColor, (c) => setField('wingColor', c)));
 
     const s3 = createSection('✨ Fun Extras');
-    s3.appendChild(createToggle('👓 Round Glasses', state.glasses, (v) => setField('glasses', v)));
     s3.appendChild(createToggle('🐈 Cat Tail', state.catTail, (v) => setField('catTail', v)));
     s3.appendChild(createToggle('🌟 Floating Star Pet', state.companionPet, (v) => setField('companionPet', v)));
     if (state.companionPet) {
       s3.appendChild(createSwatches(OUTFIT_PALETTE, state.petColor, (c) => setField('petColor', c)));
     }
 
-    panelBody.append(s1, s2, s3);
+    panelBody.append(s1, sEye, s2, s3);
   } else if (activeTab === 'world') {
     const s1 = createSection('🌍 Background World');
     s1.appendChild(
@@ -385,7 +522,6 @@ function renderPanel() {
   }
 }
 
-// --- Category Tab Switching ---
 document.querySelectorAll('.cat-tab').forEach((tab) => {
   tab.onclick = () => {
     document.querySelectorAll('.cat-tab').forEach((t) => t.classList.remove('active'));
@@ -395,7 +531,6 @@ document.querySelectorAll('.cat-tab').forEach((tab) => {
   };
 });
 
-// --- Top Bar Buttons ---
 charNameInput.addEventListener('input', (e) => {
   state.name = e.target.value;
 });
@@ -420,7 +555,6 @@ document.getElementById('btn-reset-cam').onclick = () => {
   showToast('🎯 Camera reset');
 };
 
-// --- Save / Load Modal ---
 function renderSavedList() {
   const list = loadSavedCharacters();
   savedListEl.innerHTML = '';
@@ -471,7 +605,6 @@ document.getElementById('btn-save-slot').onclick = () => {
   showToast(`Saved ${state.name || 'Character'}! 💾`);
 };
 
-// --- Init & Animation Loop ---
 updateCharacter(true);
 renderPanel();
 
