@@ -31,13 +31,32 @@ export function createAnimeFaceTexture(state, isBlinking = false) {
   canvas.height = 1024;
   const ctx = canvas.getContext('2d');
 
-  // Base skin fill
+  // Base skin fill + soft 3D facial contour shading (jawline, temples, eye sockets)
   ctx.fillStyle = state.skinColor;
   ctx.fillRect(0, 0, 1024, 1024);
 
   const cx = 512;
   const eyeY = 520;
   const eyeSpacing = 112;
+
+  // Soft studio ambient shading around face perimeter & under-eye sockets for realistic 3D depth
+  const faceShade = ctx.createRadialGradient(cx, eyeY + 35, 110, cx, eyeY + 35, 310);
+  faceShade.addColorStop(0, 'rgba(255, 255, 255, 0.10)');
+  faceShade.addColorStop(0.65, 'rgba(180, 110, 95, 0.0)');
+  faceShade.addColorStop(1, 'rgba(140, 80, 75, 0.22)');
+  ctx.fillStyle = faceShade;
+  ctx.fillRect(160, 220, 704, 620);
+
+  // Subtle cheekbone highlight
+  for (const dir of [-1, 1]) {
+    const ch = ctx.createRadialGradient(cx + dir * 126, eyeY + 62, 4, cx + dir * 126, eyeY + 62, 44);
+    ch.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+    ch.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = ch;
+    ctx.beginPath();
+    ctx.ellipse(cx + dir * 126, eyeY + 62, 44, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // 1. Blush / Freckles / Scratches
   drawCheekDetails(ctx, state, cx, eyeY);
@@ -54,24 +73,40 @@ export function createAnimeFaceTexture(state, isBlinking = false) {
   // 4. Eyebrows
   drawEyebrows(ctx, state, cx, eyeY, eyeSpacing);
 
-  // 5. Defined anime nose bridge shadow & highlight
-  ctx.fillStyle = 'rgba(150, 95, 85, 0.32)';
+  // 5. Defined semi-realistic anime nose bridge, tip highlight & subtle nostrils
+  const noseGrad = ctx.createLinearGradient(cx - 12, eyeY + 28, cx + 16, eyeY + 84);
+  noseGrad.addColorStop(0, 'rgba(145, 88, 78, 0.0)');
+  noseGrad.addColorStop(0.55, 'rgba(145, 88, 78, 0.28)');
+  noseGrad.addColorStop(1, 'rgba(145, 88, 78, 0.42)');
+  ctx.fillStyle = noseGrad;
   ctx.beginPath();
-  ctx.moveTo(cx + 2, eyeY + 46);
-  ctx.lineTo(cx + 12, eyeY + 74);
-  ctx.lineTo(cx - 2, eyeY + 78);
+  ctx.moveTo(cx + 3, eyeY + 26);
+  ctx.lineTo(cx + 15, eyeY + 74);
+  ctx.quadraticCurveTo(cx + 4, eyeY + 84, cx - 10, eyeY + 76);
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+  // Nose bridge & tip specular highlight
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
   ctx.beginPath();
-  ctx.ellipse(cx - 3, eyeY + 64, 4, 10, 0.1, 0, Math.PI * 2);
+  ctx.ellipse(cx - 2, eyeY + 58, 4.5, 14, 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx - 1, eyeY + 72, 5, 0, Math.PI * 2);
   ctx.fill();
 
-  // Subtle lower-lip shadow for 3D mouth definition
-  ctx.fillStyle = 'rgba(165, 100, 105, 0.22)';
+  // Subtle lower-lip tint & shadow for realistic 3D mouth definition
+  ctx.fillStyle = 'rgba(225, 115, 130, 0.30)';
   ctx.beginPath();
-  ctx.ellipse(cx, eyeY + 144, 18, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, eyeY + 132, 22, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+  ctx.beginPath();
+  ctx.ellipse(cx, eyeY + 131, 9, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(145, 85, 90, 0.28)';
+  ctx.beginPath();
+  ctx.ellipse(cx, eyeY + 148, 17, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // 6. Mouth

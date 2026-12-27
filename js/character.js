@@ -32,27 +32,29 @@ function createAnimeHeadGeometry(radius = 0.42) {
     if (x > 0) {
       const frontMask = Math.min(1, x / (radius * 0.6));
 
-      // 1. Subtle recessed 3D eye sockets
-      const eyeSocket = Math.exp(-Math.pow((ny - 0.01) / 0.18, 2) - Math.pow((absZ - 0.40) / 0.22, 2));
-      x -= 0.026 * eyeSocket * frontMask;
+      // 1. Defined recessed 3D eye sockets
+      const eyeSocket = Math.exp(-Math.pow((ny - 0.01) / 0.17, 2) - Math.pow((absZ - 0.39) / 0.21, 2));
+      x -= 0.042 * eyeSocket * frontMask;
 
-      // 2. Soft brow ridge above eye sockets
-      const browRidge = Math.exp(-Math.pow((ny - 0.22) / 0.12, 2) - Math.pow((absZ - 0.36) / 0.28, 2));
-      x += 0.016 * browRidge * frontMask;
+      // 2. Defined brow ridge above eye sockets
+      const browRidge = Math.exp(-Math.pow((ny - 0.21) / 0.11, 2) - Math.pow((absZ - 0.35) / 0.26, 2));
+      x += 0.024 * browRidge * frontMask;
 
-      // 3. Soft anime cheekbones below outer eyes
-      const cheek = Math.exp(-Math.pow((ny + 0.20) / 0.18, 2) - Math.pow((absZ - 0.46) / 0.24, 2));
-      x += 0.020 * cheek * frontMask;
+      // 3. Sculpted cheekbones & temple contour
+      const cheek = Math.exp(-Math.pow((ny + 0.18) / 0.16, 2) - Math.pow((absZ - 0.45) / 0.22, 2));
+      x += 0.028 * cheek * frontMask;
 
-      // 4. Integrated sculpted 3D anime nose bridge & tip
-      const noseBridge = Math.exp(-Math.pow((ny + 0.14) / 0.14, 2) - Math.pow(nz / 0.09, 2));
-      const noseTip = Math.exp(-Math.pow((ny + 0.22) / 0.07, 2) - Math.pow(nz / 0.075, 2));
-      x += (0.022 * noseBridge + 0.028 * noseTip) * frontMask;
+      // 4. Crisp sculpted 3D nose bridge & tip
+      const noseBridge = Math.exp(-Math.pow((ny + 0.12) / 0.15, 2) - Math.pow(nz / 0.085, 2));
+      const noseTip = Math.exp(-Math.pow((ny + 0.22) / 0.065, 2) - Math.pow(nz / 0.07, 2));
+      x += (0.032 * noseBridge + 0.042 * noseTip) * frontMask;
 
-      // 5. Subtle 3D lip contour & chin dimple
-      const lips = Math.exp(-Math.pow((ny + 0.40) / 0.08, 2) - Math.pow(nz / 0.16, 2));
-      const chinIndent = Math.exp(-Math.pow((ny + 0.52) / 0.06, 2) - Math.pow(nz / 0.14, 2));
-      x += (0.014 * lips - 0.010 * chinIndent) * frontMask;
+      // 5. Defined 3D upper/lower lips & chin contour
+      const upperLip = Math.exp(-Math.pow((ny + 0.36) / 0.05, 2) - Math.pow(nz / 0.15, 2));
+      const lowerLip = Math.exp(-Math.pow((ny + 0.43) / 0.055, 2) - Math.pow(nz / 0.13, 2));
+      const chinIndent = Math.exp(-Math.pow((ny + 0.51) / 0.055, 2) - Math.pow(nz / 0.14, 2));
+      const chinTip = Math.exp(-Math.pow((ny + 0.62) / 0.08, 2) - Math.pow(nz / 0.16, 2));
+      x += (0.020 * upperLip + 0.024 * lowerLip - 0.016 * chinIndent + 0.018 * chinTip) * frontMask;
     }
 
     pos.setXYZ(i, x, y, z);
@@ -409,9 +411,11 @@ export class AnimeCharacter {
 
     this.faceTexture = createAnimeFaceTexture(state, false);
     this.blinkTexture = createAnimeFaceTexture(state, true);
-    this.faceMat = new THREE.MeshToonMaterial({
+    // Smooth PBR skin shading so the sculpted 3D eye sockets, nose, cheekbones & lips catch light naturally!
+    this.faceMat = new THREE.MeshStandardMaterial({
       map: this.faceTexture,
-      gradientMap: this.gradientMap,
+      roughness: 0.62,
+      metalness: 0.02,
     });
 
     const headGeo = createAnimeHeadGeometry(0.42);
